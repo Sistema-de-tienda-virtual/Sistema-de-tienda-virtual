@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Icono } from '../componentes';
 import { useSesion } from '../estado/sesion';
 import { NOMBRE_ROL } from '../estado/tipos';
 import { formatoFecha, iniciales } from '../utilidades/formato';
@@ -65,7 +66,7 @@ export function LayoutPanel({ subtitulo, menu }: { subtitulo: string; menu: Elem
           onClick={() => setMenuAbierto((v) => !v)}
           aria-expanded={menuAbierto}
         >
-          ☰ Menú
+          <Icono nombre="menu" tamano={18} /> Menú
         </button>
         <Outlet />
       </div>

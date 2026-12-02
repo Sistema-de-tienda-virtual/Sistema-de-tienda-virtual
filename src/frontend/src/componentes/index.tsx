@@ -4,6 +4,9 @@
  */
 import { useEffect, useId, useRef, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
+import { Icono } from './iconos';
+
+export { Icono, type NombreIcono } from './iconos';
 
 // ---------------------------------------------------------------------------
 // Campos de formulario
@@ -78,7 +81,7 @@ export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
 export function ErrorCarga({ mensaje, alReintentar }: { mensaje: string; alReintentar?: () => void }) {
   return (
     <div className="tarjeta vacio">
-      <div className="icono-circulo" aria-hidden>!</div>
+      <div className="icono-circulo"><Icono nombre="alerta" tamano={32} /></div>
       <h3>No pudimos cargar la información</h3>
       <p>{mensaje}</p>
       {alReintentar && (
@@ -172,7 +175,7 @@ export function Logo({ a = '/', sub = 'Floristería' }: { a?: string; sub?: stri
 export function EnConstruccion({ modulo, pantallas, historias }: { modulo: string; pantallas?: string; historias?: string }) {
   return (
     <div className="tarjeta vacio">
-      <div className="icono-circulo" aria-hidden>✿</div>
+      <div className="icono-circulo"><Icono nombre="flor" tamano={32} /></div>
       <h2>{modulo}</h2>
       <p>Este módulo está en construcción.</p>
       {pantallas && <p className="texto-pequeno">Pantallas del prototipo: {pantallas}</p>}

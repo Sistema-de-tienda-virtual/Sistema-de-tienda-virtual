@@ -30,10 +30,10 @@ for (const [nombre, pasos] of flujos) {
   for (const [descripcion, paso] of pasos) {
     try {
       await paso({ pedir, assert, contexto, pool });
-      console.log(`  ✔ ${descripcion}`);
+      console.log(`  [ok] ${descripcion}`);
     } catch (error) {
       fallos++;
-      console.log(`  ✖ ${descripcion}\n    ${error.message.split('\n').join('\n    ')}`);
+      console.log(`  [falla] ${descripcion}\n    ${error.message.split('\n').join('\n    ')}`);
     }
   }
 }
