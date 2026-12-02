@@ -4,5 +4,6 @@
  */
 import base from './base.js';
 import acceso from './acceso.js';
+import usuarios from './usuarios.js';
 
-export const flujos = [base, acceso];
+export const flujos = [base, acceso, usuarios];
