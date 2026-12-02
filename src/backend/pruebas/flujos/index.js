@@ -3,5 +3,6 @@
  * Un flujo es [nombre, [[descripción, async ({ pedir, assert, contexto, pool }) => {...}], ...]].
  */
 import base from './base.js';
+import acceso from './acceso.js';
 
-export const flujos = [base];
+export const flujos = [base, acceso];
