@@ -1,21 +1,14 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import ListadoUsuarios from './listado-usuarios';
+import CrearUsuario from './crear-usuario';
+import DetalleUsuario from './detalle-usuario';
 
-/**
- * Módulo usuarios: Cuentas del personal y asignación de roles.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
- */
+/** Módulo usuarios: cuentas del personal y roles (HU-006). Ver README.md de esta carpeta. */
 const rutas: RutasModulo = {
   admin: [
-    {
-      path: 'usuarios/*',
-      element: (
-        <PaginaPanel migas="Usuarios y roles" titulo="Usuarios y roles">
-          <EnConstruccion modulo="Usuarios y roles" pantallas="AD50 a AD54" historias="HU-006" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'usuarios', element: <ListadoUsuarios /> },
+    { path: 'usuarios/nuevo', element: <CrearUsuario /> },
+    { path: 'usuarios/:id', element: <DetalleUsuario /> },
   ],
 };
 
