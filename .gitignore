@@ -12,6 +12,7 @@ desktop.ini
 node_modules/
 dist/
 build/
+*.tsbuildinfo
 target/
 __pycache__/
 *.pyc

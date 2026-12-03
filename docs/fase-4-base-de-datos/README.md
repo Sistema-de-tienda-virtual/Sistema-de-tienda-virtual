@@ -8,6 +8,7 @@
 - `scripts/01-crear-tablas.sql` — DDL con claves primarias, foráneas y restricciones
 - `scripts/02-datos-prueba.sql` — `INSERT` de datos de prueba
 - `scripts/03-consultas.sql` — consultas de verificación
+- `scripts/04-rol-empleado.sql` — agrega el rol EMPLEADO que necesitan RF-006 y el módulo de inventario
 - `scripts/diccionario-de-datos.md` — descripción de cada tabla, campo, tipo y restricción
 
 ## Entregado
@@ -23,6 +24,7 @@
 - [Script de creación de tablas](scripts/01-crear-tablas.sql) — DDL con 20 tablas en singular, normalizadas hasta 3FN
 - [Datos de prueba](scripts/02-datos-prueba.sql) — inserciones de ejemplo
 - [Consultas de verificación](scripts/03-consultas.sql) — comprobación de tablas, relaciones y totales
+- [Rol empleado](scripts/04-rol-empleado.sql) — agrega el rol EMPLEADO (Fase 6)
 - [Diccionario de datos](scripts/diccionario-de-datos.md) — documentación de tablas y columnas
 
 ![Modelo conceptual](modelos/modelo-conceptual-mer/modelo-conceptual.png)
