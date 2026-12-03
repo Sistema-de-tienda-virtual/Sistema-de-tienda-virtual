@@ -1,0 +1,93 @@
+.tienda-cuerpo:has(> .detalle-c03) {
+  max-width: none;
+  padding: 0;
+}
+
+.detalle-c03 {
+  --color-titulo: #513442;
+  --color-primario: #af3e69;
+  --color-primario-oscuro: #9e2352;
+  width: min(1200px, calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: 24px 48px;
+  gap: 18px;
+  color: #513442;
+}
+
+.detalle-c03 .catalogo-ruta {
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 24px;
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.detalle-c03 .product-detail {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.detalle-c03__gallery {
+  min-width: 0;
+}
+
+.detalle-c03__gallery .product-image {
+  aspect-ratio: 1.12;
+  border: 1px solid #ead4de;
+  border-radius: 20px;
+  box-shadow: 0 3px 12px rgba(81, 52, 66, 0.08);
+}
+
+.detalle-c03 .product-info h1 {
+  margin: 0 0 8px;
+  font-size: clamp(29px, 4vw, 44px);
+  line-height: 1.15;
+}
+
+.detalle-c03 .detail-price {
+  margin: 0;
+  color: #a73561;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.detalle-c03 .description {
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+
+.detalle-c03 .occasion-section {
+  margin-block: 16px 0;
+}
+
+.detalle-c03 .occasion-section h2 {
+  margin: 0;
+  font: 700 14px/1.4 var(--fuente-texto);
+}
+
+.detalle-c03 .occasion-section ul {
+  margin-block: 8px 0;
+}
+
+.detalle-c03__availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.detalle-c03 .product-info .availability {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .detalle-c03 {
+    width: calc(100% - 32px);
+    padding-block: 18px 32px;
+  }
+
+  .detalle-c03 .product-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
