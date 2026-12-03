@@ -11,7 +11,7 @@ import { formatPrice, ProductCard } from './tarjeta-producto';
 import { useCatalogQuery, type Result } from './use-consulta-catalogo';
 
 import { useSesion } from '../../estado/sesion';
-import { Alerta, Campo, Cargando } from '../../componentes';
+import { Alerta, Campo, Cargando, Icono } from '../../componentes';
 import { CatalogPaginationControls, catalogResultCount } from './paginacion';
 import './catalogo-paginacion.css';
 import './catalogo.css';
@@ -48,10 +48,12 @@ function CatalogStatus({
 function CatalogResults({
   query,
   data,
+  cliente,
   priceActive,
 }: {
   query: string;
   data: CatalogResponse;
+  cliente: boolean;
   priceActive: boolean;
 }) {
   const search = query ? `?${query}` : '';
@@ -92,6 +94,29 @@ function CatalogResults({
           key={product.id}
           product={product}
           search={search}
+          action={
+            product.disponibilidad !== 'DISPONIBLE' ? undefined : cliente ? (
+              <Link
+                className="boton boton-secundario boton-bloque catalogo-c02__purchase"
+                to={{ pathname: `/producto/${product.id}`, search }}
+                aria-label={`Ver opciones de compra de ${product.nombre}`}
+              >
+                Ver opciones
+              </Link>
+            ) : (
+              <Link
+                className="boton boton-secundario boton-bloque catalogo-v02__add"
+                to="/ingresar"
+                state={{
+                  desde: `/producto/${product.id}${query ? `?${query}` : ''}`,
+                }}
+                aria-label={`Agregar ${product.nombre} al carrito`}
+              >
+                <Icono nombre="bolsa" tamano={16} aria-hidden="true" />
+                Agregar
+              </Link>
+            )
+          }
         />
       ))}
     </ul>
@@ -469,6 +494,7 @@ export function CatalogPage() {
                 <CatalogResults
                   query={query}
                   data={result.data}
+                  cliente={cliente}
                   priceActive={Boolean(
                     !rangoPrecio.error &&
                     (rangoPrecio.minimo || rangoPrecio.maximo),

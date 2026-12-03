@@ -97,12 +97,13 @@ it('muestra el catálogo vacío', async () => {
   ).toBeTruthy();
 });
 
-it('mantiene el enlace al detalle con sus filtros sin ofrecer acciones de compra', async () => {
+it('dirige al visitante a iniciar sesión antes de agregar un producto disponible', async () => {
   stub(vi.fn().mockResolvedValue(Response.json({ items: [rose] })));
   open('/catalogo?categoria=1&ocasion=2');
-  const nombre = await screen.findByRole('heading', { name: 'Rosa roja' });
-  expect(nombre.closest('a')?.getAttribute('href')).toBe('/producto/1?categoria=1&ocasion=2');
-  expect(screen.queryByRole('link', { name: /agregar|carrito/i })).toBeNull();
+  const addLink = await screen.findByRole('link', {
+    name: 'Agregar Rosa roja al carrito',
+  });
+  expect(addLink.getAttribute('href')).toBe('/ingresar');
 });
 
 it('recupera el listado tras un error de conexión', async () => {

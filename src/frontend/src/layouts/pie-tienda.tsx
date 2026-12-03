@@ -22,6 +22,7 @@ export function PieTienda() {
               <Link to="/catalogo">Catálogo</Link>
             </li>
             <li>
+              <Link to="/carrito">Carrito</Link>
             </li>
           </ul>
         </nav>

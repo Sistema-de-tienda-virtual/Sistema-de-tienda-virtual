@@ -136,6 +136,11 @@
   box-shadow: none;
 }
 
+.catalogo-c02 .product-card-action {
+  margin-top: auto;
+  padding: 0 12px 12px;
+}
+
 .catalogo-c02 .product-image {
   aspect-ratio: 1.24;
   border-radius: 11px 11px 0 0;
@@ -148,6 +153,10 @@
 
 .catalogo-c02 .price {
   color: #a73561;
+}
+
+.catalogo-c02__purchase {
+  min-height: 44px;
 }
 
 @media (min-width: 1080px) {

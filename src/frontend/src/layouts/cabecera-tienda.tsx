@@ -9,6 +9,7 @@ import {
 import { Icono } from '../componentes';
 import { useSesion } from '../estado/sesion';
 import { INICIO_ROL } from '../estado/tipos';
+import { useOptionalCart } from '../modulos/carrito/contexto-carrito';
 import { MarcaTienda } from './marca-tienda';
 
 function BuscadorTienda({
@@ -85,6 +86,29 @@ function BuscadorTienda({
         </span>
       )}
     </form>
+  );
+}
+
+function ContadorCarrito() {
+  const estado = useOptionalCart();
+  if (!estado) return null;
+  if (estado.loadError) {
+    return (
+      <span
+        className="tienda-carrito__error"
+        role="status"
+        aria-label={estado.loadError}
+        title={estado.loadError}
+      >
+        !
+      </span>
+    );
+  }
+  if (!estado.cart) return null;
+  return (
+    <span className="tienda-carrito__contador">
+      {estado.cart.cantidadTotal}
+    </span>
   );
 }
 
@@ -165,6 +189,15 @@ export function CabeceraTienda() {
           </nav>
           <BuscadorTienda ambitoCliente={catalogoCliente} />
           <div className="tienda-cabecera__acciones">
+            <Link
+              to="/carrito"
+              className="tienda-carrito"
+              aria-label="Carrito de compras"
+            >
+              <Icono nombre="bolsa" tamano={20} />
+              <span className="tienda-carrito__texto">Carrito</span>
+              {esCliente && sesion && <ContadorCarrito />}
+            </Link>
             {usuario ? (
               <Link
                 to="/perfil"

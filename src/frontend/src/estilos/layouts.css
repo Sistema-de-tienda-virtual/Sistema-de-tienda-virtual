@@ -271,6 +271,7 @@
   justify-content: flex-end;
   gap: 10px;
 }
+.tienda-carrito,
 .tienda-cuenta {
   display: inline-flex;
   min-height: 38px;
@@ -286,9 +287,25 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.tienda-carrito:hover,
 .tienda-cuenta:hover {
   border-color: #be4d78;
   text-decoration: none;
+}
+.tienda-carrito__contador,
+.tienda-carrito__error {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border-radius: 50%;
+  background: #be4d78;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tienda-carrito__error {
+  background: #a92c3f;
 }
 .tienda-cuenta {
   min-height: 42px;
@@ -408,6 +425,7 @@
 }
 .tienda-menu-movil:focus-visible,
 .tienda-nav a:focus-visible,
+.tienda-carrito:focus-visible,
 .tienda-cuenta:focus-visible {
   outline: 3px solid #be4d78;
   outline-offset: 2px;
@@ -503,6 +521,7 @@
   .tienda-cabecera__acciones {
     justify-content: space-between;
   }
+  .tienda-carrito,
   .tienda-cuenta {
     min-height: 44px;
   }
@@ -557,6 +576,9 @@
 }
 
 @media (max-width: 360px) {
+  .tienda-carrito__texto {
+    display: none;
+  }
   .tienda-cuenta__datos {
     display: none;
   }

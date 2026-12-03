@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import type { Availability, Product } from './tipos';
 
 const money = new Intl.NumberFormat('es-CO', {
@@ -85,12 +86,14 @@ export function ProductImage({
 export function ProductCard({
   product,
   search,
+  action,
 }: {
   product: Product;
   search: string;
+  action?: ReactNode;
 }) {
   return (
-    <li className="product-card">
+    <li className={`product-card${action ? ' product-card-with-action' : ''}`}>
       <Link
         to={{ pathname: `/producto/${product.id}`, search }}
         className="product-card-link"
@@ -105,6 +108,7 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+      {action && <div className="product-card-action">{action}</div>}
     </li>
   );
 }
