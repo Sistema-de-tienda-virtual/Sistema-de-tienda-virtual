@@ -35,7 +35,8 @@ export function CerrarSesion() {
   const navegar = useNavigate();
   const [cerrando, setCerrando] = useState(false);
 
-  if (!sesion) return <Navigate to="/ingresar" replace />;
+  // Si se entra sin sesión se va al login; mientras se cierra, la redirección la hace confirmar().
+  if (!sesion && !cerrando) return <Navigate to="/ingresar" replace />;
 
   async function confirmar() {
     setCerrando(true);
