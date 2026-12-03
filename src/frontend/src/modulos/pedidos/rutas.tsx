@@ -1,6 +1,8 @@
 import type { RutasModulo } from '../tipos';
 import { EnConstruccion } from '../../componentes';
 import { PaginaPanel } from '../../layouts/layout-panel';
+import ListadoPedidos from './listado-pedidos';
+import DetallePedido from './detalle-pedido';
 
 /**
  * Módulo pedidos: Checkout, historial del cliente y gestión de pedidos del administrador.
@@ -18,14 +20,8 @@ const rutas: RutasModulo = {
     },
   ],
   admin: [
-    {
-      path: 'pedidos/*',
-      element: (
-        <PaginaPanel migas="Pedidos" titulo="Pedidos">
-          <EnConstruccion modulo="Pedidos" pantallas="AD11 a AD18" historias="HU-032, HU-033, HU-034" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'pedidos', element: <ListadoPedidos /> },
+    { path: 'pedidos/:id', element: <DetallePedido /> },
     {
       path: 'configuracion/*',
       element: (
