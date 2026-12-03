@@ -6,5 +6,6 @@ import base from './base.js';
 import acceso from './acceso.js';
 import usuarios from './usuarios.js';
 import catalogoAdmin from './catalogo-admin.js';
+import pedidos from './pedidos.js';
 
-export const flujos = [base, acceso, usuarios, catalogoAdmin];
+export const flujos = [base, acceso, usuarios, catalogoAdmin, pedidos];
