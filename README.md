@@ -21,7 +21,7 @@ para una floristería, aplicando el ciclo completo de análisis, diseño e imple
 | 3 | Diagramas UML | Diagramas UML | 🟢 Terminado |
 | 4 | Base de datos | Modelo ER/UML + Scripts SQL + Diccionario de datos | 🟢 Terminado |
 | 5 | Mockup / Prototipo | Prototipo navegable | 🟡 En curso |
-| 6 | Programa funcional | MVP funcional | ⚪ Pendiente |
+| 6 | Programa funcional | MVP funcional | 🟡 En curso |
 
 Leyenda: ⚪ Pendiente · 🟡 En curso · 🟢 Terminado
 
@@ -38,7 +38,10 @@ docs/
   fase-6-desarrollo/          Stack, arquitectura y plan de pruebas
   actas-reuniones/            Bitácora de las reuniones del equipo
   plantillas/                 Plantillas reutilizables
-src/                          Código fuente (a partir de la fase 6)
+src/
+  backend/                    API REST (Node.js + Express + MySQL)
+  frontend/                   Aplicación web (React + TypeScript + Vite)
+docker-compose.yml            MySQL 8 con los scripts de la Fase 4
 ```
 
 ## Cómo trabajar en el repositorio

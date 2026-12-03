@@ -1,0 +1,10 @@
+/**
+ * Flujos de la prueba de humo. Cada módulo agrega su archivo y lo registra aquí.
+ * Un flujo es [nombre, [[descripción, async ({ pedir, assert, contexto, pool }) => {...}], ...]].
+ */
+import base from './base.js';
+import acceso from './acceso.js';
+import usuarios from './usuarios.js';
+import catalogoAdmin from './catalogo-admin.js';
+
+export const flujos = [base, acceso, usuarios, catalogoAdmin];
