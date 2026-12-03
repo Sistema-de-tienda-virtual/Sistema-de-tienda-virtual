@@ -32,6 +32,20 @@ En `GET /api/franjas`:
 La lógica de disponibilidad está en `franjas.js`, sin base de datos, y se prueba en
 `pruebas/unitarias/pedidos.test.js`.
 
+### Gestión del administrador
+
+Exigen sesión con rol ADMINISTRADOR.
+
+| Método y ruta | Pantalla | Qué hace |
+| --- | --- | --- |
+| `GET /api/admin/pedidos?estado=&fecha=&busqueda=` | AD11 | Todos los pedidos, del más reciente al más antiguo (HU-032). `estado` es uno del ciclo, `fecha` es la de entrega (admite fechas pasadas) y `busqueda` acepta el código (`AR-1052`, `#1052`, `1052`) o parte del nombre del cliente o del destinatario |
+| `GET /api/admin/pedidos/:id` | AD12 | El mismo pedido con `items: [{ idProducto, nombre, cantidad, precioUnitario, subtotal }]`; 404 si no existe |
+
+Cada pedido trae `codigo` (`AR-0001`), `cliente` y `correoCliente` (la cuenta), `comprador` y
+`destinatario` (RN-G2), `fechaEntrega`, `horaInicio`, `horaFin`, `repartidor` (o `null`), `total`,
+`estado`, `dedicatoria`, `fechaHoraEntregaReal` y `entrega: { direccion, barrio, ciudad, referencia, zona }`.
+El precio de cada ítem es el congelado al confirmar (RN-13).
+
 ## Rutas propuestas
 
 Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
@@ -39,7 +53,6 @@ Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
 - `POST /api/pedidos`
 - `GET /api/pedidos/mios`
 - `GET /api/pedidos/:id`
-- `GET /api/admin/pedidos`
 - `PUT /api/admin/pedidos/:id/estado`
 - `PUT /api/admin/pedidos/:id/repartidor`
 
