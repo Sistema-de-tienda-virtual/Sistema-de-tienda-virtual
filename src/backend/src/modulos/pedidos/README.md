@@ -9,12 +9,33 @@ Responsable: Juan Felipe Cortes Quintero (plan de la Fase 6, sección 4.3).
 | Pantallas del Figma | R05 a R07 o C06 a C09; AD11 a AD18; AD70 |
 | Tablas | `pedido`, `item_pedido`, `direccion_entrega`, `zona`, `franja_horaria` |
 
+## Rutas implementadas
+
+Exigen sesión con rol CLIENTE: las usa el checkout.
+
+| Método y ruta | Pantalla | Qué hace |
+| --- | --- | --- |
+| `GET /api/zonas` | R05 / C06 | Zonas `ACTIVA` con cobertura, ordenadas por nombre: `[{ id, nombre }]` (HU-023, RN-23) |
+| `GET /api/franjas?fecha=AAAA-MM-DD` | R05 / C06 | Franjas `ACTIVA` de esa fecha: `[{ id, horaInicio, horaFin, cupoMaximo, ocupados, disponibles, disponible, motivo }]` (HU-024) |
+
+En `GET /api/franjas`:
+
+- La fecha es obligatoria, debe existir y no puede ser anterior a hoy; si no, responde 400 `VALIDACION`
+  con el detalle en el campo `fecha` (RN-G1, HU-024 CA-2).
+- `ocupados` cuenta los pedidos de esa franja y esa fecha que no están `CANCELADO` (RN-24).
+- `motivo` es `SIN_CUPO` si la franja se llenó (HU-024 CA-3) o `HORA_PASADA` si la fecha es hoy y la
+  franja ya empezó (RN-G1). Con `motivo` nulo, `disponible` es `true`.
+- La hora de referencia es la del servidor de la API.
+- Todavía no hay tablas para días de operación ni para fechas de alta demanda (RN-25, AD70), así que
+  esas reglas no se aplican.
+
+La lógica de disponibilidad está en `franjas.js`, sin base de datos, y se prueba en
+`pruebas/unitarias/pedidos.test.js`.
+
 ## Rutas propuestas
 
-Se confirman en el Sprint 0. Todas cuelgan de `/api`.
+Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
 
-- `GET /api/zonas`
-- `GET /api/franjas`
 - `POST /api/pedidos`
 - `GET /api/pedidos/mios`
 - `GET /api/pedidos/:id`
