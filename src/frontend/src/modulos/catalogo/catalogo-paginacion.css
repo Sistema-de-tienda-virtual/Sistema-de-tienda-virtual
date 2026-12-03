@@ -1,0 +1,39 @@
+.catalogo-paginacion,
+.catalogo-paginacion__grupo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.catalogo-paginacion {
+  flex-wrap: wrap;
+  margin-block: 28px 0;
+}
+
+.catalogo-paginacion :is(a, button, [aria-current]) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 7px;
+  border: 1px solid #986b84;
+  border-radius: 9px;
+  background: #fff;
+  color: #513442;
+  text-decoration: none;
+  font: inherit;
+}
+
+.catalogo-paginacion [aria-current] {
+  background: #9e2352;
+  color: #fff;
+}
+
+.catalogo-paginacion button:disabled {
+  opacity: 0.55;
+}
+
+.catalogo-paginacion a:hover {
+  background: #faedf2;
+}
