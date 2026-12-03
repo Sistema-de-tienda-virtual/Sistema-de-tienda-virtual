@@ -1,6 +1,6 @@
 import { ahoraLocal } from '../../src/modulos/pedidos/franjas.js';
 
-const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: 'Aroma2026' } });
+const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: process.env.DEMO_CONTRASENA } });
 
 /** Fecha AAAA-MM-DD dentro de `dias` días. */
 function enDias(dias) {
