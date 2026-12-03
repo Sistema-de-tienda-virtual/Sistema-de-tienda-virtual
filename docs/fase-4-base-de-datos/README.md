@@ -13,7 +13,7 @@
 
 ## Entregado
 
-- [Modelo conceptual (MER)](modelos/modelo_conceptual_mer/modelo_conceptual.png) — Diagrama ER de entidades y relaciones
+- [Modelo conceptual (MER)](modelos/modelo-conceptual-mer/modelo-conceptual.png) — Diagrama ER de entidades y relaciones
 - [Modelo integrado](modelos/modelo-integrado.md) — entidades, atributos, claves, relaciones y diccionario de datos consolidado
 - [Modelo físico](modelos/modelo-fisico.md) — motor, tipos, acciones referenciales e índices
 
@@ -27,7 +27,7 @@
 - [Rol empleado](scripts/04-rol-empleado.sql) — agrega el rol EMPLEADO (Fase 6)
 - [Diccionario de datos](scripts/diccionario-de-datos.md) — documentación de tablas y columnas
 
-![Modelo conceptual](modelos/modelo_conceptual_mer/modelo_conceptual.png)
+![Modelo conceptual](modelos/modelo-conceptual-mer/modelo-conceptual.png)
 
 ## Criterios
 
