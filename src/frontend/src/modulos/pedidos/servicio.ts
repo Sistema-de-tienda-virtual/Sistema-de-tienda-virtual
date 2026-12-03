@@ -21,10 +21,79 @@ export interface Franja {
   motivo: 'SIN_CUPO' | 'HORA_PASADA' | null;
 }
 
+/** Ciclo del pedido (RN-22). */
+export const ESTADOS_PEDIDO = ['CONFIRMADO', 'EN_PREPARACION', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO'] as const;
+export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
+
+export const NOMBRE_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
+  CONFIRMADO: 'Confirmado',
+  EN_PREPARACION: 'En preparación',
+  EN_CAMINO: 'En camino',
+  ENTREGADO: 'Entregado',
+  CANCELADO: 'Cancelado',
+};
+
+export interface DireccionEntrega {
+  direccion: string;
+  barrio: string;
+  ciudad: string;
+  referencia: string | null;
+  idZona: number;
+  zona: string;
+}
+
+/** Fila del listado AD11 (HU-032). */
+export interface Pedido {
+  id: number;
+  /** "AR-1052" */
+  codigo: string;
+  fechaCreacion: string;
+  estado: EstadoPedido;
+  total: number;
+  idCliente: number;
+  /** Nombre de la cuenta que compró. */
+  cliente: string;
+  correoCliente: string;
+  /** Nombre del comprador guardado en el pedido (RN-G2). */
+  comprador: string;
+  destinatario: string;
+  fechaEntrega: string;
+  idFranja: number;
+  horaInicio: string;
+  horaFin: string;
+  idRepartidor: number | null;
+  repartidor: string | null;
+  dedicatoria: string | null;
+  fechaHoraEntregaReal: string | null;
+  entrega: DireccionEntrega | null;
+}
+
+export interface ItemPedido {
+  idProducto: number;
+  nombre: string;
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+}
+
+/** Detalle AD12. */
+export interface DetallePedido extends Pedido {
+  items: ItemPedido[];
+}
+
+export interface FiltrosPedidos {
+  estado?: string;
+  fecha?: string;
+  busqueda?: string;
+}
+
 export const servicioPedidos = {
   listarZonas: () => api.get<Zona[]>('/zonas'),
   /** `fecha` en formato YYYY-MM-DD, no anterior a hoy. */
   listarFranjas: (fecha: string) => api.get<Franja[]>('/franjas', { fecha }),
+
+  listarAdmin: (filtros: FiltrosPedidos) => api.get<Pedido[]>('/admin/pedidos', { ...filtros }),
+  obtenerAdmin: (id: number) => api.get<DetallePedido>(`/admin/pedidos/${id}`),
 };
 
 /** { horaInicio: '08:00:00', horaFin: '10:00:00' } → "08:00 – 10:00" */

@@ -18,3 +18,14 @@ export const fechaEntrega = z
 
 /** GET /api/franjas?fecha=AAAA-MM-DD (HU-024). */
 export const consultaFranjas = z.object({ fecha: fechaEntrega });
+
+/** Ciclo de estados del pedido (RN-22, ENUM de `pedido.estado`). */
+export const ESTADOS_PEDIDO = ['CONFIRMADO', 'EN_PREPARACION', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO'];
+
+/** GET /api/admin/pedidos?estado=&fecha=&busqueda= (HU-032 CA-2 y CA-3). */
+export const filtrosPedidos = z.object({
+  estado: z.enum(ESTADOS_PEDIDO, { errorMap: () => ({ message: 'Estado no válido.' }) }).optional(),
+  // Fecha de entrega a filtrar; aquí sí se permiten fechas pasadas.
+  fecha: z.string().trim().refine(esFechaValida, 'La fecha no es válida.').optional(),
+  busqueda: z.string().trim().max(100, 'La búsqueda admite máximo 100 caracteres.').optional(),
+});

@@ -1,5 +1,7 @@
-import { consultar } from '../../config/db.js';
+import { consultar, consultarUno } from '../../config/db.js';
+import { errores } from '../../comun/errores.js';
 import { ahoraLocal, disponibilidadFranja } from './franjas.js';
+import { codigoPedido, interpretarBusqueda } from './formato.js';
 
 // ---------------------------------------------------------------------------
 // Zonas y franjas de entrega: HU-023 y HU-024
@@ -32,4 +34,71 @@ export async function listarFranjas(fecha) {
     const franja = { ...fila, ocupados: Number(fila.ocupados) };
     return { ...franja, ...disponibilidadFranja(franja, fecha, ahora) };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Gestión del administrador: HU-032
+// ---------------------------------------------------------------------------
+
+const SELECT_PEDIDO = `
+  SELECT p.id_pedido AS id, p.fecha_creacion AS fechaCreacion, p.estado, p.total,
+         p.id_usuario AS idCliente, u.nombre AS cliente, u.correo AS correoCliente,
+         p.nombre_comprador AS comprador, p.nombre_destinatario AS destinatario,
+         p.fecha_entrega AS fechaEntrega, p.id_franja_horaria AS idFranja,
+         f.hora_inicio AS horaInicio, f.hora_fin AS horaFin,
+         p.id_repartidor AS idRepartidor, r.nombre AS repartidor,
+         p.dedicatoria, p.fecha_hora_entrega_real AS fechaHoraEntregaReal,
+         d.direccion, d.barrio, d.ciudad, d.referencia, d.id_zona AS idZona, z.nombre AS zona
+    FROM pedido p
+    JOIN usuario u ON u.id_usuario = p.id_usuario
+    JOIN franja_horaria f ON f.id_franja_horaria = p.id_franja_horaria
+    LEFT JOIN usuario r ON r.id_usuario = p.id_repartidor
+    LEFT JOIN direccion_entrega d ON d.id_pedido = p.id_pedido
+    LEFT JOIN zona z ON z.id_zona = d.id_zona`;
+
+/** Fila plana → pedido con código y la dirección agrupada (RN-G2: comprador y destinatario por separado). */
+function aPedido({ direccion, barrio, ciudad, referencia, idZona, zona, ...resto }) {
+  return {
+    ...resto,
+    codigo: codigoPedido(resto.id),
+    entrega: direccion === null ? null : { direccion, barrio, ciudad, referencia, idZona, zona },
+  };
+}
+
+/** AD11 Pedidos: todos, del más reciente al más antiguo, filtrables por estado, fecha de entrega y búsqueda. */
+export async function listarPedidos({ estado, fecha, busqueda }) {
+  const condiciones = [];
+  const parametros = [];
+  if (estado) {
+    condiciones.push('p.estado = ?');
+    parametros.push(estado);
+  }
+  if (fecha) {
+    condiciones.push('p.fecha_entrega = ?');
+    parametros.push(fecha);
+  }
+  if (busqueda) {
+    const { id, patron } = interpretarBusqueda(busqueda);
+    condiciones.push('(p.id_pedido = ? OR p.nombre_comprador LIKE ? OR p.nombre_destinatario LIKE ? OR u.nombre LIKE ?)');
+    parametros.push(id ?? 0, patron, patron, patron);
+  }
+  const donde = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
+  const filas = await consultar(`${SELECT_PEDIDO} ${donde} ORDER BY p.fecha_creacion DESC, p.id_pedido DESC`, parametros);
+  return filas.map(aPedido);
+}
+
+/** AD12 Detalle del pedido con sus productos (precio congelado al confirmar, RN-13). */
+export async function obtenerPedido(id) {
+  const fila = await consultarUno(`${SELECT_PEDIDO} WHERE p.id_pedido = ?`, [id]);
+  if (!fila) throw errores.noEncontrado('El pedido no existe.');
+  const items = await consultar(
+    `SELECT ip.id_producto AS idProducto, pr.nombre, ip.cantidad, ip.precio_unitario AS precioUnitario,
+            ip.cantidad * ip.precio_unitario AS subtotal
+       FROM item_pedido ip
+       JOIN producto pr ON pr.id_producto = ip.id_producto
+      WHERE ip.id_pedido = ?
+      ORDER BY ip.id_item_pedido`,
+    [id],
+  );
+  return { ...aPedido(fila), items };
 }
