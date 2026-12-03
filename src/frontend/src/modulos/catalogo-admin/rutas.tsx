@@ -1,29 +1,20 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import ListadoProductos from './listado-productos';
+import FormularioProducto from './formulario-producto';
+import DetalleProducto from './detalle-producto';
+import CategoriasOcasiones from './categorias-ocasiones';
 
 /**
- * Módulo catalogo-admin: Administración de productos, categorías y ocasiones.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
+ * Módulo catalogo-admin: productos (HU-009 a HU-011), categorías y ocasiones (HU-012).
+ * Ver README.md de esta carpeta.
  */
 const rutas: RutasModulo = {
   admin: [
-    {
-      path: 'productos/*',
-      element: (
-        <PaginaPanel migas="Productos" titulo="Productos">
-          <EnConstruccion modulo="Productos" pantallas="AD20 a AD25" historias="HU-009, HU-010, HU-011" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'categorias/*',
-      element: (
-        <PaginaPanel migas="Categorías y ocasiones" titulo="Categorías y ocasiones">
-          <EnConstruccion modulo="Categorías y ocasiones" pantallas="AD26 a AD28" historias="HU-012" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'productos', element: <ListadoProductos /> },
+    { path: 'productos/nuevo', element: <FormularioProducto /> },
+    { path: 'productos/:id', element: <DetalleProducto /> },
+    { path: 'productos/:id/editar', element: <FormularioProducto /> },
+    { path: 'categorias', element: <CategoriasOcasiones /> },
   ],
 };
 
