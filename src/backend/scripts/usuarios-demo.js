@@ -5,7 +5,7 @@
  * puede iniciar sesión con ellos. Este script les pone una contraseña real
  * (bcrypt) y crea, si no existe, una cuenta de empleado.
  *
- * Uso:  npm run db:usuarios-demo            (contraseña por defecto: Aroma2026)
+ * Uso:  npm run db:usuarios-demo            (usa DEMO_CONTRASENA del .env)
  *       npm run db:usuarios-demo -- OtraClave1
  *
  * Solo para desarrollo. No ejecutar contra una base de datos real.
@@ -19,7 +19,11 @@ if (config.esProduccion) {
   process.exit(1);
 }
 
-const contrasena = process.argv[2] ?? 'Aroma2026';
+const contrasena = process.argv[2] ?? process.env.DEMO_CONTRASENA;
+if (!contrasena) {
+  console.error('Falta DEMO_CONTRASENA en el .env (o pasar la contraseña como argumento).');
+  process.exit(1);
+}
 const hash = await bcrypt.hash(contrasena, 10);
 
 const cuentas = [

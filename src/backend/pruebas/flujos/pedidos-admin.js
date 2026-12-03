@@ -1,4 +1,4 @@
-const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: 'Aroma2026' } });
+const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: process.env.DEMO_CONTRASENA } });
 
 // Fecha lejana y nombres únicos para no chocar con 02-datos-prueba.sql ni con otros flujos.
 const fechaPrueba = '2099-03-15';
