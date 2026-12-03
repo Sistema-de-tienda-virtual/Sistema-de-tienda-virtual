@@ -13,6 +13,7 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+.vite/
 target/
 __pycache__/
 *.pyc
