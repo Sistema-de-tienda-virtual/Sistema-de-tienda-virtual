@@ -5,7 +5,8 @@ services:
     container_name: tienda_virtual_mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: "FloristeriaLocal_2026!"
+      # La contraseña se lee del archivo .env de la raíz (no se sube). Ver .env.example.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en el archivo .env de la raíz}
       MYSQL_DATABASE: floristeria_db
       TZ: America/Bogota
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
@@ -18,7 +19,7 @@ services:
       # Para volver a cargarlos desde cero: docker compose down -v && docker compose up -d
       - ./docs/fase-4-base-de-datos/scripts:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pFloristeriaLocal_2026!"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\""]
       interval: 5s
       timeout: 5s
       retries: 30
