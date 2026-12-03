@@ -51,8 +51,11 @@ function Formulario({ producto }: { producto: Producto | null }) {
   const [error, setError] = useState<string>();
   const [guardando, setGuardando] = useState(false);
 
-  const cambiar = (campo: keyof typeof valores) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+  // Al corregir un campo se quita su mensaje de error.
+  const cambiar = (campo: keyof typeof valores) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setValores((v) => ({ ...v, [campo]: e.target.value }));
+    setErrores(({ [campo]: _quitado, ...resto }) => resto);
+  };
 
   function validar() {
     const e: Record<string, string> = {};
