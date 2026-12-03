@@ -4,6 +4,7 @@ import type { RutasModulo } from './modulos/tipos';
 import { LayoutPanel, MENU_ADMINISTRADOR, MENU_EMPLEADO, MENU_REPARTIDOR } from './layouts/layout-panel';
 import { LayoutTienda } from './layouts/layout-tienda';
 import { RutaProtegida } from './layouts/ruta-protegida';
+import { LayoutSegunRol } from './layouts/layout-segun-rol';
 import { EnConstruccion } from './componentes';
 
 /** Junta las rutas de una zona de todos los módulos. */
@@ -21,11 +22,12 @@ export const enrutador = createBrowserRouter([
         element: <RutaProtegida roles={['CLIENTE']} />,
         children: zona('cliente'),
       },
-      {
-        element: <RutaProtegida />,
-        children: zona('sesion'),
-      },
     ],
+  },
+  {
+    // Pantallas de cualquier rol (perfil): tienda para el cliente, panel para el personal.
+    element: <RutaProtegida />,
+    children: [{ element: <LayoutSegunRol />, children: zona('sesion') }],
   },
   {
     path: '/admin',

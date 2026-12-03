@@ -42,5 +42,7 @@ export const config = {
   },
   recuperacion: {
     minutos: leerEntero('RECUPERACION_MINUTOS', 30),
+    // Solo desarrollo: devuelve el enlace en la respuesta porque no hay servidor de correo.
+    mostrarEnlace: entorno !== 'production' && leer('RECUPERACION_MOSTRAR_ENLACE', 'false') === 'true',
   },
 };
