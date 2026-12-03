@@ -8,10 +8,20 @@ services:
       MYSQL_ROOT_PASSWORD: "FloristeriaLocal_2026!"
       MYSQL_DATABASE: floristeria_db
       TZ: America/Bogota
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     ports:
       - "3310:3306"
     volumes:
       - floristeria_mysql_data:/var/lib/mysql
+      # Los scripts .sql de la Fase 4 se ejecutan en orden alfabético la primera
+      # vez que se crea el volumen (01-crear-tablas, 02-datos-prueba, ...).
+      # Para volver a cargarlos desde cero: docker compose down -v && docker compose up -d
+      - ./docs/fase-4-base-de-datos/scripts:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pFloristeriaLocal_2026!"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
 volumes:
   floristeria_mysql_data:
