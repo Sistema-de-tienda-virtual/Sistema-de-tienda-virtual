@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { autenticar, requerirRol } from '../../middlewares/autenticacion.js';
 import { ROLES } from '../../comun/roles.js';
-import { validar } from '../../comun/validar.js';
+import { idParam, validar } from '../../comun/validar.js';
 import * as esquemas from './esquemas.js';
 import * as servicio from './servicio.js';
 
@@ -11,6 +11,7 @@ import * as servicio from './servicio.js';
  */
 const router = Router();
 const soloCliente = [autenticar, requerirRol(ROLES.CLIENTE)];
+const soloAdmin = [autenticar, requerirRol(ROLES.ADMINISTRADOR)];
 
 // HU-023: zonas de cobertura para la dirección de entrega (R05 / C06).
 router.get('/zonas', ...soloCliente, async (_req, res) => {
@@ -20,6 +21,16 @@ router.get('/zonas', ...soloCliente, async (_req, res) => {
 // HU-024: franjas de una fecha con su cupo disponible (R05 / C06).
 router.get('/franjas', ...soloCliente, validar({ query: esquemas.consultaFranjas }), async (req, res) => {
   res.json(await servicio.listarFranjas(req.consulta.fecha));
+});
+
+// HU-032: todos los pedidos con filtros por estado, fecha de entrega y búsqueda (AD11).
+router.get('/admin/pedidos', ...soloAdmin, validar({ query: esquemas.filtrosPedidos }), async (req, res) => {
+  res.json(await servicio.listarPedidos(req.consulta));
+});
+
+// HU-032: detalle de un pedido (AD12).
+router.get('/admin/pedidos/:id', ...soloAdmin, validar({ params: idParam }), async (req, res) => {
+  res.json(await servicio.obtenerPedido(req.params.id));
 });
 
 export default router;

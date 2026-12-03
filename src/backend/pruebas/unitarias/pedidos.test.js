@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ahoraLocal, disponibilidadFranja, esFechaValida } from '../../src/modulos/pedidos/franjas.js';
-import { consultaFranjas } from '../../src/modulos/pedidos/esquemas.js';
+import { consultaFranjas, filtrosPedidos } from '../../src/modulos/pedidos/esquemas.js';
+import { codigoPedido, interpretarBusqueda } from '../../src/modulos/pedidos/formato.js';
 
 const ahora = { fecha: '2026-12-02', hora: '11:30:00' };
 const franja = (extra = {}) => ({ horaInicio: '14:00:00', cupoMaximo: 8, ocupados: 3, ...extra });
@@ -45,4 +46,23 @@ test('HU-024 CA-2: la consulta de franjas exige una fecha válida y no pasada', 
   assert.deepEqual(mensaje(''), ['La fecha de entrega es obligatoria.']);
   assert.deepEqual(mensaje('2026-02-30'), ['La fecha de entrega no es válida.']);
   assert.deepEqual(mensaje('2000-01-01'), ['La fecha de entrega no puede ser anterior a hoy.']);
+});
+
+test('codigoPedido muestra el número con prefijo AR y cuatro cifras', () => {
+  assert.equal(codigoPedido(7), 'AR-0007');
+  assert.equal(codigoPedido(1052), 'AR-1052');
+  assert.equal(codigoPedido(123456), 'AR-123456');
+});
+
+test('HU-032: la búsqueda reconoce el código del pedido o busca por nombre', () => {
+  for (const texto of ['AR-1052', 'ar1052', '#1052', ' 1052 ']) assert.equal(interpretarBusqueda(texto).id, 1052, texto);
+  assert.deepEqual(interpretarBusqueda('Ana María'), { id: null, patron: '%Ana María%' });
+  assert.equal(interpretarBusqueda('AR-10x').id, null);
+});
+
+test('HU-032 CA-2 y CA-3: los filtros aceptan estados del ciclo y fechas pasadas', () => {
+  assert.deepEqual(filtrosPedidos.parse({ estado: 'EN_PREPARACION', fecha: '2026-01-15' }), { estado: 'EN_PREPARACION', fecha: '2026-01-15' });
+  assert.deepEqual(filtrosPedidos.parse({}), {});
+  assert.equal(filtrosPedidos.safeParse({ estado: 'PERDIDO' }).success, false);
+  assert.equal(filtrosPedidos.safeParse({ fecha: '2026-02-30' }).success, false);
 });
