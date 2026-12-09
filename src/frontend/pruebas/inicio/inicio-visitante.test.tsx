@@ -97,12 +97,8 @@ it('presenta categorías y productos reales con enlaces de navegación', async (
 it('permite consultar el catálogo al no existir un ranking público', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(productResponse()));
   open();
-  expect(
-    await screen.findByText(
-      'La tienda aún no publica un ranking de ventas para visitantes.',
-    ),
-  ).toBeTruthy();
-  expect(screen.queryByText(/Más vendidos/)).toBeNull();
+  expect(await screen.findByText('Ramo de rosas')).toBeTruthy();
+  expect(screen.queryByText(/Más vendidos|ranking/i)).toBeNull();
 });
 
 it('permite reintentar cuando falla la carga del catálogo', async () => {

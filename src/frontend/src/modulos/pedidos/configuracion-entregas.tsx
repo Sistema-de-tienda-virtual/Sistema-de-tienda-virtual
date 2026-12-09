@@ -98,7 +98,7 @@ function Zonas({ pedirConfirmacion }: { pedirConfirmacion: (c: CambioEstado) => 
 
   return (
     <section className="tarjeta">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem' }}>
+      <div className="fila-titulo">
         <h2>Zonas de cobertura</h2>
         {editando === null && (
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => { setAviso(undefined); setEditando('nueva'); }}>
@@ -132,7 +132,7 @@ function Zonas({ pedirConfirmacion }: { pedirConfirmacion: (c: CambioEstado) => 
                   <td>{z.nombre}</td>
                   <td><EtiquetaEstado estado={z.estado} /></td>
                   <td>{z.pedidosPendientes}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="sin-salto">
                     <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => { setAviso(undefined); setEditando(z); }}>Editar</button>{' '}
                     <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => cambiarEstado(z)}>
                       {z.estado === 'ACTIVA' ? 'Desactivar' : 'Activar'}
@@ -240,7 +240,7 @@ function Franjas({ pedirConfirmacion }: { pedirConfirmacion: (c: CambioEstado) =
 
   return (
     <section className="tarjeta">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem' }}>
+      <div className="fila-titulo">
         <h2>Franjas y cupos</h2>
         {editando === null && (
           <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => { setAviso(undefined); setEditando('nueva'); }}>
@@ -276,7 +276,7 @@ function Franjas({ pedirConfirmacion }: { pedirConfirmacion: (c: CambioEstado) =
                   <td>{f.cupoMaximo}</td>
                   <td><EtiquetaEstado estado={f.estado} /></td>
                   <td>{f.pedidosPendientes}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="sin-salto">
                     <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => { setAviso(undefined); setEditando(f); }}>Editar</button>{' '}
                     <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => cambiarEstado(f)}>
                       {f.estado === 'ACTIVA' ? 'Desactivar' : 'Activar'}
@@ -320,11 +320,11 @@ export default function ConfiguracionEntregas() {
       referencia="RF-023 · RF-024 · RN-23 · RN-24"
     >
       {falla && <Alerta tipo="error">{falla}</Alerta>}
-      <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', alignItems: 'start' }}>
+      <div className="rejilla-tarjetas">
         <Zonas pedirConfirmacion={setCambio} />
         <Franjas pedirConfirmacion={setCambio} />
       </div>
-      <p className="texto-suave texto-pequeno" style={{ marginTop: '1.5rem' }}>
+      <p className="texto-suave texto-pequeno enlace-volver">
         Las fechas de alta demanda con cupos distintos (RN-25) y los días de operación aún no tienen tabla en la base de datos.
       </p>
       <Confirmacion

@@ -9,13 +9,11 @@ import { EstadoPedidoEtiqueta } from '../pedidos/estado-pedido';
 import { NOMBRE_ESTADO_PEDIDO, textoFranja } from '../pedidos/servicio';
 import { servicioEntregas } from './servicio';
 
-const estiloDatos = { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.5rem 1.5rem', margin: 0 } as const;
-
 function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>
-      <dt className="texto-suave">{titulo}</dt>
-      <dd style={{ margin: 0 }}>{children}</dd>
+      <dt>{titulo}</dt>
+      <dd>{children}</dd>
     </>
   );
 }
@@ -85,10 +83,10 @@ export default function DetalleEntrega() {
         <>
           {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
           {falla && <Alerta tipo="error">{falla}</Alerta>}
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+          <div className="rejilla-tarjetas">
             <section className="tarjeta">
               <h2>A quién y dónde</h2>
-              <dl style={estiloDatos}>
+              <dl className="lista-datos">
                 <Dato titulo="Destinatario">{entrega.destinatario}</Dato>
                 {entrega.entrega ? (
                   <>
@@ -106,7 +104,7 @@ export default function DetalleEntrega() {
 
             <section className="tarjeta">
               <h2>Cuándo</h2>
-              <dl style={estiloDatos}>
+              <dl className="lista-datos">
                 <Dato titulo="Estado"><EstadoPedidoEtiqueta estado={entrega.estado} /></Dato>
                 <Dato titulo="Fecha">{formatoFecha(entrega.fechaEntrega)}</Dato>
                 <Dato titulo="Franja">{textoFranja(entrega)}</Dato>
@@ -116,9 +114,9 @@ export default function DetalleEntrega() {
                   </Dato>
                 )}
               </dl>
-              <hr className="acceso-separador" />
+              <hr className="separador" />
               {siguiente ? (
-                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                <div className="fila-acciones">
                   <button type="button" className="boton boton-primario" disabled={ocupado} onClick={() => abrir(siguiente)}>
                     Marcar «{NOMBRE_ESTADO_PEDIDO[siguiente]}»
                   </button>
@@ -135,7 +133,7 @@ export default function DetalleEntrega() {
 
             <section className="tarjeta">
               <h2>Qué llevar</h2>
-              <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+              <ul className="lista-simple">
                 {entrega.items.map((item, i) => (
                   <li key={i}>{item.cantidad} × {item.nombre}</li>
                 ))}
@@ -143,7 +141,7 @@ export default function DetalleEntrega() {
             </section>
           </div>
 
-          <p style={{ marginTop: '1.5rem' }}>
+          <p className="enlace-volver">
             <Link to="/repartidor/entregas">← Volver a mis entregas</Link>
           </p>
 

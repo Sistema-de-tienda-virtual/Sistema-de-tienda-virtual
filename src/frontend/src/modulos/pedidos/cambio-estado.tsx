@@ -79,7 +79,7 @@ export function CambioEstado({ pedido, alCambiar }: { pedido: DetallePedido; alC
               ? 'El pedido no se pudo entregar: reprográmalo o cancélalo.'
               : 'El pedido avanza un paso a la vez: Confirmado → En preparación → En camino → Entregado.'}
           </p>
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="fila-acciones">
             {siguientes.map((estado, i) => (
               <button
                 key={estado}

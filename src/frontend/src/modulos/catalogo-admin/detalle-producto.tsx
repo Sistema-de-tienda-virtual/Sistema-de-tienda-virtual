@@ -49,17 +49,17 @@ export default function DetalleProducto() {
         <>
           {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
           {falla && <Alerta tipo="error">{falla}</Alerta>}
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+          <div className="rejilla-tarjetas">
             <section className="tarjeta">
               <h2>Información comercial</h2>
               <p>{p.descripcion}</p>
-              <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.5rem 1.5rem', margin: 0 }}>
-                <dt className="texto-suave">Precio</dt><dd style={{ margin: 0 }}>{formatoPesos(p.precio)}</dd>
-                <dt className="texto-suave">Categoría</dt><dd style={{ margin: 0 }}>{p.categoria}</dd>
-                <dt className="texto-suave">Ocasiones</dt><dd style={{ margin: 0 }}>{p.nombresOcasiones || 'Sin ocasiones'}</dd>
-                <dt className="texto-suave">Fecha de ingreso</dt><dd style={{ margin: 0 }}>{formatoFecha(p.fechaIngreso)}</dd>
-                <dt className="texto-suave">Vida útil</dt><dd style={{ margin: 0 }}>{p.vidaUtilDias ? `${p.vidaUtilDias} días` : 'Sin definir'}</dd>
-                <dt className="texto-suave">Estado</dt><dd style={{ margin: 0 }}><EtiquetaEstado estado={p.estado} /></dd>
+              <dl className="lista-datos">
+                <dt>Precio</dt><dd>{formatoPesos(p.precio)}</dd>
+                <dt>Categoría</dt><dd>{p.categoria}</dd>
+                <dt>Ocasiones</dt><dd>{p.nombresOcasiones || 'Sin ocasiones'}</dd>
+                <dt>Fecha de ingreso</dt><dd>{formatoFecha(p.fechaIngreso)}</dd>
+                <dt>Vida útil</dt><dd>{p.vidaUtilDias ? `${p.vidaUtilDias} días` : 'Sin definir'}</dd>
+                <dt>Estado</dt><dd><EtiquetaEstado estado={p.estado} /></dd>
               </dl>
             </section>
             <section className="tarjeta">
@@ -69,7 +69,7 @@ export default function DetalleProducto() {
                 {p.umbralStockMinimo !== null ? `Umbral de alerta: ${p.umbralStockMinimo}. ` : ''}
                 El stock se actualiza desde Inventario mediante entradas, ventas o merma.
               </p>
-              <hr className="acceso-separador" />
+              <hr className="separador" />
               {p.estado === 'ACTIVO' ? (
                 <button type="button" className="boton boton-contorno" onClick={() => setConfirmar(true)}>Desactivar producto</button>
               ) : (
@@ -77,7 +77,7 @@ export default function DetalleProducto() {
               )}
             </section>
           </div>
-          <p style={{ marginTop: '1.5rem' }}>
+          <p className="enlace-volver">
             <Link to="/admin/productos">← Volver al listado</Link>
           </p>
           <Confirmacion

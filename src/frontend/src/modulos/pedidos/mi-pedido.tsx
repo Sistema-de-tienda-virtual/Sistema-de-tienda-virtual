@@ -7,13 +7,11 @@ import { EstadoPedidoEtiqueta } from './estado-pedido';
 import { ProgresoPedido } from './progreso-pedido';
 import { servicioPedidos, textoFranja } from './servicio';
 
-const estiloDatos = { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.5rem 1.5rem', margin: 0 } as const;
-
 function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>
-      <dt className="texto-suave">{titulo}</dt>
-      <dd style={{ margin: 0 }}>{children}</dd>
+      <dt>{titulo}</dt>
+      <dd>{children}</dd>
     </>
   );
 }
@@ -37,26 +35,26 @@ export default function MiPedido() {
         </>
       ) : (
         <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem', flexWrap: 'wrap' }}>
+          <div className="fila-titulo">
             <h1>Pedido {pedido.codigo}</h1>
             <EstadoPedidoEtiqueta estado={pedido.estado} />
           </div>
           <p className="texto-suave">Comprado el {formatoFecha(pedido.fechaCreacion)}</p>
 
-          <section className="tarjeta" style={{ marginBottom: '1.5rem' }}>
+          <section className="tarjeta">
             <h2>Estado del pedido</h2>
             <ProgresoPedido estado={pedido.estado} />
             {pedido.fechaHoraEntregaReal && (
-              <p className="texto-suave texto-pequeno" style={{ marginTop: '1rem' }}>
+              <p className="texto-suave texto-pequeno">
                 Entregado el {formatoFecha(pedido.fechaHoraEntregaReal)} a las {pedido.fechaHoraEntregaReal.slice(11, 16)}.
               </p>
             )}
           </section>
 
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', alignItems: 'start' }}>
+          <div className="rejilla-tarjetas">
             <section className="tarjeta">
               <h2>Entrega</h2>
-              <dl style={estiloDatos}>
+              <dl className="lista-datos">
                 <Dato titulo="Para">{pedido.destinatario}</Dato>
                 {pedido.entrega && (
                   <Dato titulo="Dirección">{pedido.entrega.direccion}, {pedido.entrega.barrio}, {pedido.entrega.ciudad}</Dato>
@@ -70,7 +68,7 @@ export default function MiPedido() {
             <section className="tarjeta">
               <h2>Productos</h2>
               {pedido.items.length ? (
-                <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                <ul className="lista-simple">
                   {pedido.items.map((item) => (
                     <li key={item.idProducto}>
                       {item.cantidad} × {item.nombre} · {formatoPesos(item.subtotal)}
@@ -80,11 +78,11 @@ export default function MiPedido() {
               ) : (
                 <p className="texto-suave">Sin productos registrados.</p>
               )}
-              <p style={{ marginTop: '1rem' }}><strong>Total: {formatoPesos(pedido.total)}</strong></p>
+              <p className="texto-total">Total: {formatoPesos(pedido.total)}</p>
             </section>
           </div>
 
-          <p style={{ marginTop: '1.5rem' }}><Link to="/mis-pedidos">← Volver a mis pedidos</Link></p>
+          <p className="enlace-volver"><Link to="/mis-pedidos">← Volver a mis pedidos</Link></p>
         </>
       )}
     </>
