@@ -53,17 +53,165 @@ revertir, y liberar el bloqueo. Desecha la conexión si no puede confiar en el r
 rollback o desbloqueo. Las claves únicas protegen la cabecera por usuario y la línea por producto.
 Un GET vacío no crea cabecera. Agregar o modificar valida stock, sin reservarlo ni descontarlo.
 
-Para el futuro checkout, tomar el mismo bloqueo antes de leer o vaciar el carrito, en la misma
-conexión y transacción que procesa la compra. Acordar con inventario cómo bloquear y revalidar las
-filas por orden estable, y revalidar precios, promociones y existencias al confirmar el pedido.
-`puedeConfirmar` indica que hay líneas disponibles en la lectura actual.
-
 Los `DECIMAL` se proyectan como texto dentro del SQL del módulo. Se calcula en centavos con
 `BigInt`. El neto unitario se redondea al centavo superior en empate antes de multiplicar por
 cantidad. La vigencia comercial es inclusiva en `America/Bogota`. La política provisional aplica
 una sola promoción activa por producto, la de mayor porcentaje y luego menor ID para desempatar.
 Importes, redondeo y prioridad requieren ratificación comercial. La administración de promociones
 pertenece a HU-014.
+
+## Contrato interno para checkout
+
+Importar desde `src/backend/src/modulos/carrito/servicio.js`. Las cuatro funciones reciben
+`conexion` (una `PoolConnection` de MySQL con el esquema de la tienda seleccionado) e
+`idUsuario` (el ID del cliente autenticado) como número entero positivo seguro
+(`Number.isSafeInteger`) o como cadena decimal canónica positiva hasta el máximo de
+`BIGINT UNSIGNED` (`18446744073709551615`). Para IDs superiores a
+`Number.MAX_SAFE_INTEGER`, usar una cadena para conservar la precisión. Las cuatro
+funciones normalizan el ID a la misma cadena decimal para las consultas y los bloqueos.
+Por ejemplo, `2` y `"2"` usan el mismo nombre de bloqueo. Un ID inválido produce
+`400 DATOS_INVALIDOS`. Si el ID proviene de la sesión autenticada, se conserva la
+comprobación de que coincida con el `sub` firmado, igual que en carrito.
+
+| Firma | Resultado |
+| --- | --- |
+| `leerParaCheckout(conexion, idUsuario)` | `Promise<CarritoCheckout>`. Lee las líneas del cliente, valida cantidades, estado y stock, y recalcula importes con el precio y la promoción vigentes en la lectura. Exige un precio unitario neto mayor que cero en cada línea. |
+| `vaciar(conexion, idUsuario)` | `Promise<void>`. Elimina las líneas del cliente y conserva su cabecera. Es una operación vacía si el cliente carece de líneas. |
+| `adquirirBloqueoCarrito(conexion, idUsuario)` | `Promise<boolean>`. `true` si adquiere el mismo bloqueo que las escrituras HTTP, `false` si se agotan los tres segundos de espera. |
+| `liberarBloqueoCarrito(conexion, idUsuario)` | `Promise<boolean>`. `true` confirma el desbloqueo por esa sesión. Ante `false` o error, descartar la conexión. |
+
+`CarritoCheckout` tiene la misma forma que la respuesta de `GET /api/carrito`. Una lectura exitosa
+devuelve al menos una línea y todas están disponibles. Esta es la estructura completa.
+
+```ts
+type CarritoCheckout = {
+  items: {
+    id: string;                  // ID de la línea del carrito
+    productoId: string;
+    nombre: string;
+    precioUnitario: string;      // Precio base
+    precioUnitarioVigente: string; // Precio neto por unidad
+    promocion: { id: string; descripcion: string; porcentaje: string } | null;
+    subtotalBruto: string;
+    descuento: string;
+    subtotalNeto: string;
+    cantidad: number;
+    stockDisponible: number;
+    imagenUrl: string;
+    disponibilidad: 'DISPONIBLE';
+  }[];
+  cantidadTotal: number;
+  subtotal: string;              // Suma bruta
+  descuentoTotal: string;
+  total: string;                 // Suma neta de productos
+  puedeConfirmar: true;
+};
+```
+
+Las líneas se devuelven por ID de línea ascendente. Los IDs se conservan como cadenas y los
+importes en COP y porcentajes como cadenas decimales con dos dígitos fraccionarios. Cantidades
+y stock son enteros. Usar `productoId`, `cantidad` y `precioUnitarioVigente` para los ítems
+del pedido y `total` como total neto de productos.
+
+| Código de `ErrorApi` | HTTP | Condición |
+| --- | --- | --- |
+| `DATOS_INVALIDOS` | 400 | ID de cliente inválido. |
+| `NO_ENCONTRADO` | 404 | Producto inactivo o inexistente. |
+| `CARRITO_VACIO` | 409 | Carrito sin líneas. |
+| `INVENTARIO_NO_DISPONIBLE` | 409 | Producto sin registro de inventario. |
+| `STOCK_INSUFICIENTE` | 409 | La cantidad supera el stock, incluso si está agotado. |
+| `PRECIO_NETO_INVALIDO` | 409 | Al menos una línea tiene precio unitario neto de cero. |
+| `CARRITO_OCUPADO` | 409 | Bloqueo mutuo o espera SQL agotada. Checkout traduce también el `false` de adquisición a este código. |
+| `CONFLICTO_CARRITO` | 409 | Conflicto de restricciones de MySQL. |
+| `IMPORTE_INVALIDO` | 500 | Cantidad o datos monetarios almacenados fuera del dominio del cálculo. |
+| `SERVICIO_NO_DISPONIBLE` | 503 | Fallo de MySQL o respuesta incierta al adquirir el bloqueo. |
+
+### Orden de ejecución
+
+Los auxiliares usan `GET_LOCK` y `RELEASE_LOCK` con la misma clave que las escrituras HTTP,
+`SHA2(CONCAT('aroma-carrito:', DATABASE(), ':', idUsuario), 256)`. Un timeout confirmado
+de adquisición permite devolver la conexión al pool. Si la adquisición arroja un error,
+checkout debe descartar la conexión para evitar reutilizar una sesión con un bloqueo incierto.
+
+1. Checkout toma una conexión del pool y adquiere una sola vez el bloqueo por cliente **antes**
+   de iniciar la transacción. El bloqueo pertenece a la sesión de MySQL y es reentrante.
+2. Checkout inicia la transacción y llama a `leerParaCheckout` al comienzo, antes de establecer
+   una vista de lectura consistente anterior para precios y promociones. Ambas funciones de
+   carrito usan exclusivamente la conexión que reciben. Checkout conserva el control de la
+   transacción, el bloqueo y la devolución de la conexión al pool.
+3. Pedidos valida los datos de entrega y persiste el pedido y sus ítems con el precio congelado.
+   Con el bloqueo de carrito ya adquirido, inventario debe bloquear las filas en orden numérico
+   ascendente de ID de producto, revalidar el stock con una lectura actual bajo bloqueo y
+   descontarlo registrando los movimientos en la misma transacción. El orden por ID de línea
+   de la respuesta es independiente del orden de bloqueo de inventario. La lectura inicial
+   del carrito no reserva existencias.
+4. Pagos registra el pago simulado en la misma transacción. Si alguna operación falla,
+   incluido un pago rechazado, checkout revierte todo. Tras completar las operaciones de
+   compra, checkout llama a `vaciar` y confirma.
+5. Después de un `COMMIT` o `ROLLBACK` exitoso, checkout libera el bloqueo en la misma
+   conexión y la devuelve al pool. Si el inicio, commit, rollback o desbloqueo queda incierto,
+   descarta la conexión. Si el commit es incierto, verifica el resultado antes de repetir el pedido.
+
+Ejemplo desde un archivo en `src/backend/src/modulos/pedidos/`. El callback del ejemplo
+representa la lógica de compra a cargo de checkout.
+
+```js
+import { ErrorApi } from '../../comun/errores.js';
+import { pool } from '../../config/db.js';
+import {
+  adquirirBloqueoCarrito,
+  leerParaCheckout,
+  liberarBloqueoCarrito,
+  vaciar,
+} from '../carrito/servicio.js';
+
+async function confirmarConCarrito(idUsuario, procesarCompra) {
+  const conexion = await pool.getConnection();
+  let reutilizable = false;
+  let transaccionTerminada = false;
+  try {
+    if (!(await adquirirBloqueoCarrito(conexion, idUsuario))) {
+      reutilizable = true;
+      throw new ErrorApi(409, 'CARRITO_OCUPADO', 'El carrito está ocupado.');
+    }
+    await conexion.beginTransaction();
+    let pedido;
+    try {
+      const carrito = await leerParaCheckout(conexion, idUsuario);
+      pedido = await procesarCompra(conexion, idUsuario, carrito);
+      await vaciar(conexion, idUsuario);
+    } catch (error) {
+      await conexion.rollback();
+      transaccionTerminada = true;
+      throw error;
+    }
+    await conexion.commit();
+    transaccionTerminada = true;
+    return pedido;
+  } finally {
+    try {
+      if (transaccionTerminada) {
+        reutilizable = await liberarBloqueoCarrito(conexion, idUsuario);
+      }
+    } catch (error) {
+      console.error('Falló el desbloqueo del carrito', error);
+    } finally {
+      if (reutilizable) conexion.release();
+      else conexion.destroy();
+    }
+  }
+}
+```
+
+`descontarStock` y `registrarPago` son puntos de integración pendientes en la base revisada.
+Pedidos debe acordar con esos módulos cómo conservar la precisión de IDs e importes y validar
+el rango de `pedido.total` (`DECIMAL(12,2)`) antes de persistir.
+
+Una promoción existente del 100 % o el redondeo a centavos puede dejar el precio unitario
+neto en `"0.00"`. La lectura HTTP conserva ese importe. Checkout devuelve
+`409 PRECIO_NETO_INVALIDO` y conserva el carrito y el stock. La tabla `item_pedido`
+exige `precio_unitario > 0` mediante `ck_item_pedido_precio` en
+[`01-crear-tablas.sql`](../../../../../docs/fase-4-base-de-datos/scripts/01-crear-tablas.sql#L324).
 
 ## Pruebas y repetición local
 
