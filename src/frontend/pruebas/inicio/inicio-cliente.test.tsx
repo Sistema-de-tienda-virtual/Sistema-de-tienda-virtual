@@ -25,10 +25,11 @@ function ControlesSesion() {
 }
 
 function abrir() {
-  const fetchCatalogo = vi.fn(async (_url: string) => Response.json({
-    items: [],
-    filtros: { categorias: [], ocasiones: [] },
-  }));
+  const fetchCatalogo = vi.fn(async (url: string) => (
+    String(url).includes('/pedidos/mios')
+      ? Response.json([])
+      : Response.json({ items: [], filtros: { categorias: [], ocasiones: [] } })
+  ));
   vi.stubGlobal('fetch', fetchCatalogo);
   render(
     <MemoryRouter>
@@ -63,19 +64,44 @@ it('muestra el nombre de la sesión activa y retira los datos al cambiar o salir
   await screen.findByText('Por el momento no hay productos disponibles.');
 });
 
-it('usa las rutas existentes y el banner compartido sin solicitar pedidos administrativos', async () => {
+it('usa las rutas existentes, consulta solo los pedidos propios y el banner compartido', async () => {
   const fetchCatalogo = abrir();
   fireEvent.click(screen.getByRole('button', { name: 'Cliente uno' }));
   const hero = screen.getByRole('region', { name: '¿A quién sorprendemos hoy, Laura?' });
   expect(within(hero).getByRole('link', { name: 'Mis pedidos' }).getAttribute('href')).toBe('/mis-pedidos');
   expect(within(hero).getByRole('link', { name: 'Ver catálogo' }).getAttribute('href')).toBe('/catalogo');
-  expect(screen.getByText('El seguimiento de pedidos aún no está disponible.')).toBeTruthy();
+  expect(await screen.findByText(/No tienes pedidos en curso/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Explorar el catálogo' }).getAttribute('href')).toBe('/catalogo');
   expect(screen.queryByRole('link', { name: 'Ver pedido' })).toBeNull();
   const banner = screen.getByRole('region', { name: 'Arma tu ramo a tu medida' });
   expect(within(banner).getByRole('button', { name: 'Personalizar ramo' }).hasAttribute('disabled')).toBe(true);
   await screen.findByText('Por el momento no hay productos disponibles.');
   expect(fetchCatalogo).toHaveBeenCalled();
-  expect([...new Set(fetchCatalogo.mock.calls.map(([url]) => String(url)))]).toEqual([
-    new URL('/api/productos?pagina=1', window.location.origin).href,
-  ]);
+  const urls = new Set(fetchCatalogo.mock.calls.map(([url]) => new URL(String(url), window.location.origin).pathname));
+  expect([...urls].sort()).toEqual(['/api/pedidos/mios', '/api/productos']);
+});
+
+it('muestra el avance del pedido en curso más reciente y enlaza a su detalle', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => (
+    String(url).includes('/pedidos/mios')
+      ? Response.json([
+        { id: 8, codigo: 'AR-0008', estado: 'ENTREGADO', destinatario: 'Marta', fechaEntrega: '2026-12-01', fechaCreacion: '2026-11-30', total: 1 },
+        { id: 9, codigo: 'AR-0009', estado: 'EN_CAMINO', destinatario: 'Rosa', fechaEntrega: '2026-12-10', fechaCreacion: '2026-12-08', total: 1 },
+      ])
+      : Response.json({ items: [], filtros: { categorias: [], ocasiones: [] } })
+  )));
+  render(
+    <MemoryRouter>
+      <ProveedorSesion>
+        <ControlesSesion />
+        <InicioTienda />
+      </ProveedorSesion>
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Cliente uno' }));
+  expect(await screen.findByText('AR-0009')).toBeTruthy();
+  expect(screen.queryByText('AR-0008')).toBeNull();
+  expect(screen.getByRole('link', { name: 'Ver pedido' }).getAttribute('href')).toBe('/mis-pedidos/9');
+  const avance = screen.getByRole('list', { name: 'Avance del pedido' });
+  expect(within(avance).getByText('En camino').getAttribute('aria-current')).toBe('step');
 });

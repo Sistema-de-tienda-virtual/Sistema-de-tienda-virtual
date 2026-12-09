@@ -34,7 +34,7 @@ export function HeroInicio({ nombre }: { nombre?: string }) {
       <figure className="inicio-hero__imagen">
         <img
           src="/imagenes/producto-sin-imagen.png"
-          alt="Fotografía floral pendiente de entrega por el administrador"
+          alt="Arreglo floral de Aroma de Rosas"
           width={720}
           height={540}
         />
@@ -321,11 +321,6 @@ export function PortadaTienda({
         />
         <CustomBouquetBanner />
         <StoreBenefits />
-        {!seguimiento && result.status === 'success' && (
-          <p className="inicio-aviso-ranking">
-            La tienda aún no publica un ranking de ventas para visitantes.
-          </p>
-        )}
       </div>
     </div>
   );
