@@ -10,5 +10,6 @@ import pedidos from './pedidos.js';
 import pedidosAdmin from './pedidos-admin.js';
 import pedidosEstado from './pedidos-estado.js';
 import pedidosRepartidor from './pedidos-repartidor.js';
+import pedidosCliente from './pedidos-cliente.js';
 
-export const flujos = [base, acceso, usuarios, catalogoAdmin, pedidos, pedidosAdmin, pedidosEstado, pedidosRepartidor];
+export const flujos = [base, acceso, usuarios, catalogoAdmin, pedidos, pedidosAdmin, pedidosEstado, pedidosRepartidor, pedidosCliente];
