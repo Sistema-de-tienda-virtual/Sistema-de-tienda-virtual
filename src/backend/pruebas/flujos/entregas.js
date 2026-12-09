@@ -1,4 +1,4 @@
-const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: 'Aroma2026' } });
+const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: process.env.DEMO_CONTRASENA } });
 const sello = `Humo entregas ${Date.now()}`;
 
 /** Pedido con dirección e ítem, asignado a un repartidor (la asignación real es HU-034). */
