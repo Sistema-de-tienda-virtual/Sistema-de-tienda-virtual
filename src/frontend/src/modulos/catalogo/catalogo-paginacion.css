@@ -17,16 +17,16 @@
   min-width: 44px;
   min-height: 44px;
   padding-inline: 7px;
-  border: 1px solid #986b84;
+  border: 1px solid var(--color-texto-suave);
   border-radius: 9px;
   background: #fff;
-  color: #513442;
+  color: var(--color-titulo);
   text-decoration: none;
   font: inherit;
 }
 
 .catalogo-paginacion [aria-current] {
-  background: #9e2352;
+  background: var(--color-primario-oscuro);
   color: #fff;
 }
 
@@ -35,5 +35,5 @@
 }
 
 .catalogo-paginacion a:hover {
-  background: #faedf2;
+  background: var(--color-primario-suave);
 }

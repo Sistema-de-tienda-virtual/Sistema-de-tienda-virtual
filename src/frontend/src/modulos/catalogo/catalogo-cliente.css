@@ -4,13 +4,9 @@
 }
 
 .catalogo-c02 {
-  --color-titulo: #513442;
-  --color-primario-oscuro: #9e2352;
-  --color-primario-suave: #fceef4;
-  --color-borde-fuerte: #986b84;
   padding: 0;
-  background: #faedf2;
-  color: #513442;
+  background: var(--color-primario-suave);
+  color: var(--color-titulo);
 }
 
 .catalogo-c02__container {
@@ -20,12 +16,12 @@
 
 .catalogo-c02 .catalogo-c02__hero {
   padding: 24px 0;
-  background: linear-gradient(100deg, #fff8fb, #f8e1ea);
+  background: linear-gradient(100deg, var(--color-fondo), var(--color-primario-suave));
 }
 
 .catalogo-c02 .catalogo-ruta {
   margin-bottom: 10px;
-  font-size: 13px;
+  font-size: var(--texto-sm);
 }
 
 .catalogo-c02 .catalog-banner h1 {
@@ -59,7 +55,7 @@
 .catalogo-c02 .catalog-filters {
   gap: 12px;
   padding: 18px;
-  border-color: #ead4de;
+  border-color: var(--color-primario-borde);
   border-radius: 14px;
 }
 
@@ -77,13 +73,13 @@
   min-height: 44px;
   border-color: transparent;
   background: transparent;
-  color: #9e2352;
+  color: var(--color-primario-oscuro);
 }
 
 .catalogo-c02 .clear-filters:disabled,
 .catalogo-c02 .catalogo-categorias button:disabled,
 .catalogo-c02 .campo select:disabled {
-  color: #6d5863;
+  color: var(--color-texto-suave);
   opacity: 1;
 }
 
@@ -94,7 +90,7 @@
 
 .catalogo-c02__criteria h3 {
   margin: 0;
-  font: 700 14px/1.4 var(--fuente-texto);
+  font: 700 var(--texto-sm)/1.4 var(--fuente-texto);
 }
 
 .catalogo-c02 .catalogo-categorias button {
@@ -104,7 +100,7 @@
 .catalogo-c02 .campo select,
 .catalogo-c02 .catalogo-buscador input {
   min-height: 44px;
-  border-color: #986b84;
+  border-color: var(--color-texto-suave);
 }
 
 .catalogo-c02 .catalogo-buscador input {
@@ -123,10 +119,10 @@
 .catalogo-c02 .product-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #ead4de;
+  border: 1px solid var(--color-primario-borde);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(81, 52, 66, 0.07);
+  box-shadow: 0 2px 8px rgba(74, 39, 52, 0.07);
 }
 
 .catalogo-c02 .product-card-link {
@@ -152,7 +148,7 @@
 }
 
 .catalogo-c02 .price {
-  color: #a73561;
+  color: var(--color-primario-oscuro);
 }
 
 .catalogo-c02__purchase {
