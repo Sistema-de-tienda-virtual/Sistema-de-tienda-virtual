@@ -104,15 +104,53 @@ Cada pedido trae `codigo` (`AR-0001`), `cliente` y `correoCliente` (la cuenta), 
 `estado`, `dedicatoria`, `fechaHoraEntregaReal` y `entrega: { direccion, barrio, ciudad, referencia, zona }`.
 El precio de cada ítem es el congelado al confirmar (RN-13).
 
-## Rutas propuestas
+### Checkout (HU-023 a HU-026)
 
-Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
+`POST /api/pedidos` (rol CLIENTE, R05–R06 / C06–C07) confirma el pedido con el carrito del
+cliente y responde 201 con el detalle (`codigo`, `items`, `historial`…).
 
-- `POST /api/pedidos`
+```json
+{
+  "paraOtraPersona": true,
+  "nombreDestinatario": "Ana Pérez",
+  "telefonoDestinatario": "3001234567",
+  "idZona": 1, "direccion": "Calle 10 # 5-20", "barrio": "Centro", "ciudad": "Neiva", "referencia": "Casa azul",
+  "fechaEntrega": "2026-12-24", "idFranja": 2,
+  "dedicatoria": "Feliz Navidad",
+  "metodoPago": "CONTRAENTREGA"
+}
+```
+
+- «Para mí» (`paraOtraPersona: false`, HU-023 CA-2): el destinatario es el nombre de la cuenta. La
+  cuenta no guarda teléfono ni dirección, así que se piden siempre. Comprador y destinatario se
+  guardan por separado (RN-G2).
+- Datos faltantes o inválidos → 400 `VALIDACION` por campo (HU-023 CA-3, HU-026 CA-2). La
+  dedicatoria es opcional, máximo 200 caracteres (HU-025, RN-44).
+- Zona inactiva → 422 en `idZona` (HU-023 CA-4, RN-23). Franja inactiva, sin cupo para esa fecha o
+  que ya empezó → 422 en `idFranja` (HU-024 CA-3, RN-24, RN-G1).
+- Errores del carrito tal cual los da el módulo carrito: `CARRITO_VACIO` (HU-026 CA-4),
+  `STOCK_INSUFICIENTE` con las unidades reales (CA-3), `CARRITO_OCUPADO`, etc.
+
+Orden, en una sola transacción y con el bloqueo del carrito tomado antes (contrato del README de
+`carrito`, «Orden de ejecución»):
+
+1. `leerParaCheckout` del carrito (precio y promoción vigentes).
+2. Zona activa; franja bloqueada con `FOR UPDATE` y cupo contado para esa fecha.
+3. `pedido` CONFIRMADO, `direccion_entrega`, `item_pedido` con `precioUnitarioVigente` congelado
+   (RN-13), ordenados por producto, y el primer registro de `historial_estado_pedido`.
+4. `descontarStock` (inventario) y `registrarPago` (pagos).
+5. `vaciar` el carrito, COMMIT y liberar el bloqueo.
+
+Si cualquier paso falla se hace ROLLBACK: no queda pedido y el carrito sigue igual.
+
+Pendiente de otros módulos: `descontarStock` y `registrarPago` aún responden 501
+`NO_IMPLEMENTADO`, así que hoy el checkout siempre termina en ROLLBACK. La prueba de humo
+acepta los dos resultados y verifica el correcto en cada caso. Días de operación y fechas de
+alta demanda (HU-024 CA-2 y CA-4) no tienen tabla.
 
 ## A tener en cuenta
 
-El estado solo avanza CONFIRMADO → EN_PREPARACION → EN_CAMINO → ENTREGADO (AD16). Solo se asigna un repartidor activo (AD15); la lista sale de los usuarios activos con rol REPARTIDOR (`GET /api/admin/usuarios?rol=REPARTIDOR&estado=ACTIVO` del módulo usuarios). Confirmar el pedido se hace en una sola transacción con `transaccion()` de `config/db.js`, usando las funciones internas de inventario y pagos (sección 6 del plan).
+Solo se asigna un repartidor activo (AD15); la lista sale de los usuarios activos con rol REPARTIDOR (`GET /api/admin/usuarios?rol=REPARTIDOR&estado=ACTIVO` del módulo usuarios).
 
 ## Cómo trabajar en este módulo
 
