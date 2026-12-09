@@ -95,7 +95,16 @@ export const servicioPedidos = {
   listarAdmin: (filtros: FiltrosPedidos) => api.get<Pedido[]>('/admin/pedidos', { ...filtros }),
   obtenerAdmin: (id: number) => api.get<DetallePedido>(`/admin/pedidos/${id}`),
   cambiarEstadoAdmin: (id: number, estado: EstadoPedido) => api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado }),
+  /** Repartidores activos (sección 6 del plan: los da el módulo usuarios). */
+  listarRepartidores: () => api.get<Repartidor[]>('/admin/usuarios', { rol: 'REPARTIDOR', estado: 'ACTIVO' }),
+  asignarRepartidor: (id: number, idRepartidor: number) => api.put<DetallePedido>(`/admin/pedidos/${id}/repartidor`, { idRepartidor }),
 };
+
+export interface Repartidor {
+  id: number;
+  nombre: string;
+  correo: string;
+}
 
 /** RN-29: único estado al que avanza cada uno; Entregado y Cancelado son finales. */
 export const SIGUIENTE_ESTADO: Partial<Record<EstadoPedido, EstadoPedido>> = {
