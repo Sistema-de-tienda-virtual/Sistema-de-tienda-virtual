@@ -5,6 +5,7 @@ import ListadoPedidos from './listado-pedidos';
 import DetallePedido from './detalle-pedido';
 import MisPedidos from './mis-pedidos';
 import MiPedido from './mi-pedido';
+import ConfiguracionEntregas from './configuracion-entregas';
 
 /**
  * Módulo pedidos: Checkout, historial del cliente y gestión de pedidos del administrador.
@@ -22,14 +23,7 @@ const rutas: RutasModulo = {
   admin: [
     { path: 'pedidos', element: <ListadoPedidos /> },
     { path: 'pedidos/:id', element: <DetallePedido /> },
-    {
-      path: 'configuracion/*',
-      element: (
-        <PaginaPanel migas="Configuración de entregas" titulo="Configuración de entregas">
-          <EnConstruccion modulo="Configuración de entregas" pantallas="AD70" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'configuracion', element: <ConfiguracionEntregas /> },
   ],
   empleado: [
     {
