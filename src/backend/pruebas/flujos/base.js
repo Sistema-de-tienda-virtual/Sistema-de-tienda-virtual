@@ -6,11 +6,11 @@ export default [
       assert.equal(r.estado, 200);
       assert.equal(r.cuerpo.estado, 'ok');
     }],
-    ['la base de datos tiene las 20 tablas de la Fase 4', async ({ pool, assert }) => {
+    ['la base de datos tiene las 21 tablas (Fase 4 + 05-pedidos-telefono-historial.sql)', async ({ pool, assert }) => {
       const [filas] = await pool.query(
         'SELECT COUNT(*) AS total FROM information_schema.tables WHERE table_schema = DATABASE()',
       );
-      assert.equal(filas[0].total, 20);
+      assert.equal(filas[0].total, 21, '¿Falta aplicar 05-pedidos-telefono-historial.sql? Ver diccionario-de-datos.md, "Cambios posteriores".');
     }],
     ['una ruta inexistente responde 404 con el formato común', async ({ pedir, assert }) => {
       const r = await pedir('GET', '/no-existe');

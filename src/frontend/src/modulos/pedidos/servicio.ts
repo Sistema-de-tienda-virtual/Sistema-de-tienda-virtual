@@ -22,7 +22,7 @@ export interface Franja {
 }
 
 /** Ciclo del pedido (RN-22). */
-export const ESTADOS_PEDIDO = ['CONFIRMADO', 'EN_PREPARACION', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO'] as const;
+export const ESTADOS_PEDIDO = ['CONFIRMADO', 'EN_PREPARACION', 'EN_CAMINO', 'ENTREGADO', 'CANCELADO', 'NO_ENTREGADO'] as const;
 export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 
 export const NOMBRE_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
@@ -31,6 +31,7 @@ export const NOMBRE_ESTADO_PEDIDO: Record<EstadoPedido, string> = {
   EN_CAMINO: 'En camino',
   ENTREGADO: 'Entregado',
   CANCELADO: 'Cancelado',
+  NO_ENTREGADO: 'No entregado',
 };
 
 export interface DireccionEntrega {
@@ -57,6 +58,8 @@ export interface Pedido {
   /** Nombre del comprador guardado en el pedido (RN-G2). */
   comprador: string;
   destinatario: string;
+  /** Script 05; nulo en pedidos anteriores. */
+  telefonoDestinatario: string | null;
   fechaEntrega: string;
   idFranja: number;
   horaInicio: string;
@@ -76,9 +79,19 @@ export interface ItemPedido {
   subtotal: number;
 }
 
+/** HU-033 CA-1: un cambio de estado con quién, cuándo y el motivo. */
+export interface CambioHistorial {
+  estadoAnterior: EstadoPedido | null;
+  estadoNuevo: EstadoPedido;
+  motivo: string | null;
+  fechaHora: string;
+  usuario: string;
+}
+
 /** Detalle AD12. */
 export interface DetallePedido extends Pedido {
   items: ItemPedido[];
+  historial: CambioHistorial[];
 }
 
 export interface FiltrosPedidos {
@@ -94,7 +107,9 @@ export const servicioPedidos = {
 
   listarAdmin: (filtros: FiltrosPedidos) => api.get<Pedido[]>('/admin/pedidos', { ...filtros }),
   obtenerAdmin: (id: number) => api.get<DetallePedido>(`/admin/pedidos/${id}`),
-  cambiarEstadoAdmin: (id: number, estado: EstadoPedido) => api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado }),
+  /** Cancelar y No entregado exigen `motivo` (HU-033 CA-3, HU-036 CA-4). */
+  cambiarEstadoAdmin: (id: number, estado: EstadoPedido, motivo?: string) =>
+    api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado, motivo }),
   /** Repartidores activos (sección 6 del plan: los da el módulo usuarios). */
   listarRepartidores: () => api.get<Repartidor[]>('/admin/usuarios', { rol: 'REPARTIDOR', estado: 'ACTIVO' }),
   asignarRepartidor: (id: number, idRepartidor: number) => api.put<DetallePedido>(`/admin/pedidos/${id}/repartidor`, { idRepartidor }),
@@ -106,15 +121,19 @@ export interface Repartidor {
   correo: string;
 }
 
-/** RN-29: único estado al que avanza cada uno; Entregado y Cancelado son finales. */
-export const SIGUIENTE_ESTADO: Partial<Record<EstadoPedido, EstadoPedido>> = {
-  CONFIRMADO: 'EN_PREPARACION',
-  EN_PREPARACION: 'EN_CAMINO',
-  EN_CAMINO: 'ENTREGADO',
+/** RN-29: estados a los que pasa cada uno, además de Cancelado. Entregado y Cancelado son finales. */
+export const SIGUIENTES_ESTADOS: Partial<Record<EstadoPedido, EstadoPedido[]>> = {
+  CONFIRMADO: ['EN_PREPARACION'],
+  EN_PREPARACION: ['EN_CAMINO'],
+  EN_CAMINO: ['ENTREGADO', 'NO_ENTREGADO'],
+  NO_ENTREGADO: ['EN_PREPARACION'],
 };
 
-/** HU-033 CA-3: solo se cancela antes de salir a reparto. */
-export const ESTADOS_CANCELABLES: EstadoPedido[] = ['CONFIRMADO', 'EN_PREPARACION'];
+/** HU-033 CA-3: solo se cancela antes de salir a reparto o si volvió sin entregarse. */
+export const ESTADOS_CANCELABLES: EstadoPedido[] = ['CONFIRMADO', 'EN_PREPARACION', 'NO_ENTREGADO'];
+
+/** HU-033 CA-3 y HU-036 CA-4: cambios que exigen escribir el motivo. */
+export const ESTADOS_CON_MOTIVO: EstadoPedido[] = ['CANCELADO', 'NO_ENTREGADO'];
 
 /** { horaInicio: '08:00:00', horaFin: '10:00:00' } → "08:00 – 10:00" */
 export function textoFranja({ horaInicio, horaFin }: Pick<Franja, 'horaInicio' | 'horaFin'>): string {
