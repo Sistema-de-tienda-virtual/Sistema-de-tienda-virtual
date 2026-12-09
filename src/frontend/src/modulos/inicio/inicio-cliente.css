@@ -1,0 +1,64 @@
+.inicio-cliente .inicio-hero h1 {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .inicio-cliente .inicio-hero__contenido {
+    max-width: none;
+  }
+
+  .inicio-cliente .inicio-hero h1 {
+    font-size: clamp(2.35rem, 3.5vw, 3.15rem);
+  }
+}
+
+.inicio-cliente .inicio-contenido {
+  padding-top: clamp(24px, 2.6vw, 38px);
+}
+
+.inicio-seguimiento {
+  display: flex;
+  min-height: 96px;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: clamp(36px, 4vw, 58px);
+  padding: 16px clamp(14px, 1.6vw, 24px);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.inicio-seguimiento__icono {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.inicio-seguimiento h2,
+.inicio-seguimiento p {
+  margin: 0;
+}
+
+.inicio-seguimiento h2 {
+  font-family: var(--fuente-texto);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.inicio-seguimiento p {
+  margin-top: 4px;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .inicio-seguimiento {
+    gap: 12px;
+  }
+}
