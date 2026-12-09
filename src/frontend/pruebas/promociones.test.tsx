@@ -73,20 +73,38 @@ it.each(['Corregir promoción', 'Volver al listado'])('AD42 permite %s sin repet
   expect(JSON.parse(String(escrituras[0].body)).nombre).toBe('Campaña corregible');
 });
 
-it('crea en AD41 con POST y anuncia el éxito en AD40', async () => {
+it.each([
+  ['/admin/promociones/nueva', 'POST', '0.01', 'Promoción creada.'],
+  ['/admin/promociones/7/editar', 'PUT', '99.99', 'Promoción actualizada.'],
+])('AD41 valida el porcentaje en %s y guarda con %s', async (ruta, metodo, valido, aviso) => {
   const fetch = vi.fn(async (url: URL, opciones: RequestInit) => {
     if (url.pathname.endsWith('/admin/productos')) return Response.json([{ ...producto, id: 1 }]);
-    return opciones.method === 'POST' ? Response.json(promocion, { status: 201 }) : Response.json([promocion]);
+    if (opciones.method === metodo) return Response.json(promocion, { status: metodo === 'POST' ? 201 : 200 });
+    return Response.json(url.pathname.endsWith('/7') ? promocion : [promocion]);
   });
   vi.stubGlobal('fetch', fetch);
-  abrir('/admin/promociones/nueva');
-  fireEvent.change(await screen.findByLabelText('Nombre de la promoción'), { target: { value: promocion.nombre } });
-  fireEvent.click(screen.getByRole('checkbox', { name: producto.nombre }));
-  fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: promocion.inicio } });
-  fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: promocion.fin } });
-  fireEvent.change(screen.getByLabelText('Porcentaje de descuento'), { target: { value: promocion.porcentaje } });
-  fireEvent.click(screen.getByRole('button', { name: 'Guardar promoción' }));
-  await waitFor(() => expect(screen.getByText('Promoción creada.')).toBeTruthy());
-  const escritura = fetch.mock.calls.find(([, opciones]) => opciones.method === 'POST');
-  expect(JSON.parse(String(escritura?.[1].body))).toMatchObject({ porcentaje: '20.25', productos: ['1'] });
+  abrir(ruta);
+  const campo = await screen.findByLabelText<HTMLInputElement>('Porcentaje de descuento');
+  expect(campo.getAttribute('aria-describedby')).toBeTruthy();
+  expect(screen.getByText('Ingresa un porcentaje mayor que 0 y menor que 100 con máximo dos decimales')).toBeTruthy();
+  if (metodo === 'POST') {
+    fireEvent.change(screen.getByLabelText('Nombre de la promoción'), { target: { value: promocion.nombre } });
+    fireEvent.click(screen.getByRole('checkbox', { name: producto.nombre }));
+    fireEvent.change(screen.getByLabelText('Fecha de inicio'), { target: { value: promocion.inicio } });
+    fireEvent.change(screen.getByLabelText('Fecha de fin'), { target: { value: promocion.fin } });
+  }
+
+  const guardar = screen.getByRole('button', { name: 'Guardar promoción' });
+  for (const invalido of ['0', '100', '100.01', '0.001', '1.000']) {
+    fireEvent.change(campo, { target: { value: invalido } });
+    fireEvent.click(guardar);
+    expect(fetch.mock.calls.filter(([, opciones]) => opciones.method === metodo)).toHaveLength(0);
+  }
+
+  fireEvent.change(campo, { target: { value: valido } });
+  expect(campo.checkValidity()).toBe(true);
+  fireEvent.click(guardar);
+  await waitFor(() => expect(screen.getByText(aviso)).toBeTruthy());
+  const escritura = fetch.mock.calls.find(([, opciones]) => opciones.method === metodo);
+  expect(JSON.parse(String(escritura?.[1].body))).toMatchObject({ porcentaje: valido, productos: ['1'] });
 });
