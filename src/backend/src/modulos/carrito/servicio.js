@@ -1,0 +1,129 @@
+import { ErrorApi } from '../../comun/errores.js';
+import { disponibilidad as productAvailability } from '../catalogo/servicio.js';
+import { calculateCartPricing } from './cart-pricing.js';
+
+function snapshot(rows) {
+  const { items: priced, ...totals } = calculateCartPricing(rows);
+  const items = priced.map(
+    ({
+      id,
+      productoId,
+      nombre,
+      precioUnitario,
+      cantidad,
+      estado,
+      stockActual,
+      precioUnitarioVigente,
+      promocion,
+      subtotalBruto,
+      descuento,
+      subtotalNeto,
+    }) => ({
+      id,
+      productoId,
+      nombre,
+      precioUnitario,
+      precioUnitarioVigente,
+      promocion,
+      subtotalBruto,
+      descuento,
+      subtotalNeto,
+      cantidad,
+      stockDisponible: stockActual,
+      imagenUrl: '/imagenes/producto-sin-imagen.png',
+      disponibilidad:
+        estado !== 'ACTIVO'
+          ? 'INACTIVO'
+          : stockActual > 0 && stockActual < cantidad
+            ? 'STOCK_INSUFICIENTE'
+            : productAvailability(stockActual),
+    }),
+  );
+  return {
+    items,
+    ...totals,
+    puedeConfirmar:
+      items.length > 0 &&
+      items.every((item) => item.disponibilidad === 'DISPONIBLE'),
+  };
+}
+
+function validateStock(product, quantity) {
+  if (!product || product.estado !== 'ACTIVO') {
+    throw new ErrorApi(404, 'NO_ENCONTRADO', 'Producto no encontrado.');
+  }
+  if (product.stockActual === null) {
+    throw new ErrorApi(
+      409,
+      'INVENTARIO_NO_DISPONIBLE',
+      'El inventario del producto no está disponible.',
+    );
+  }
+  if (quantity > product.stockActual) {
+    const stock = product.stockActual;
+    throw new ErrorApi(
+      409,
+      'STOCK_INSUFICIENTE',
+      stock === 0
+        ? 'El producto está agotado.'
+        : stock === 1
+          ? 'Solo hay 1 unidad disponible.'
+          : `Solo hay ${stock} unidades disponibles.`,
+    );
+  }
+}
+
+export function createCartService(repository) {
+  function mutate(userId, write) {
+    return repository.transaction(userId, async (cart) => {
+      await write(cart);
+      return snapshot(await cart.read());
+    });
+  }
+
+  function change(userId, lineId, quantity) {
+    return mutate(userId, async (cart) => {
+      const line = await cart.findOwnLine(lineId);
+      if (!line)
+        throw new ErrorApi(
+          404,
+          'NO_ENCONTRADO',
+          'La línea del carrito no existe.',
+        );
+      if (quantity === 0) {
+        await cart.deleteLine(line.cartId, lineId);
+      } else {
+        validateStock(line, quantity);
+        await cart.updateLine(line.cartId, lineId, quantity);
+      }
+    });
+  }
+
+  return {
+    async get(userId) {
+      return snapshot(await repository.read(userId));
+    },
+    add(userId, { productoId, cantidad }) {
+      return mutate(userId, async (cart) => {
+        const product = await cart.findProduct(productoId);
+        validateStock(product, cantidad);
+
+        let currentCart = await cart.findCart();
+        if (!currentCart) {
+          await cart.createCart();
+          currentCart = await cart.findCart();
+        }
+        const line = await cart.findProductLine(currentCart.id, productoId);
+        if (line) {
+          const combined = line.cantidad + cantidad;
+          validateStock(product, combined);
+          await cart.updateLine(currentCart.id, line.id, combined);
+        } else {
+          await cart.insertLine(currentCart.id, productoId, cantidad);
+        }
+      });
+    },
+    change,
+    remove: (userId, lineId) => change(userId, lineId, 0),
+  };
+}
