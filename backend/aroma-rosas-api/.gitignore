@@ -1,1 +1,5 @@
 .env
+/src/main/resources/application.properties
+/src/main/resources/application-*.properties
+!/src/main/resources/application.properties.example
+/target/
