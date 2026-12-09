@@ -103,7 +103,42 @@ export const servicioPedidos = {
   /** Repartidores activos (sección 6 del plan: los da el módulo usuarios). */
   listarRepartidores: () => api.get<Repartidor[]>('/admin/usuarios', { rol: 'REPARTIDOR', estado: 'ACTIVO' }),
   asignarRepartidor: (id: number, idRepartidor: number) => api.put<DetallePedido>(`/admin/pedidos/${id}/repartidor`, { idRepartidor }),
+
+  /** AD70: zonas de cobertura (RN-23) y franjas con cupo (RN-24). */
+  listarZonasAdmin: () => api.get<ZonaAdmin[]>('/admin/zonas'),
+  crearZona: (nombre: string) => api.post<ZonaAdmin>('/admin/zonas', { nombre }),
+  editarZona: (id: number, datos: { nombre: string; estado: EstadoConfiguracion }) => api.put<ZonaAdmin>(`/admin/zonas/${id}`, datos),
+  listarFranjasAdmin: () => api.get<FranjaAdmin[]>('/admin/franjas'),
+  crearFranja: (datos: DatosFranja) => api.post<FranjaAdmin>('/admin/franjas', datos),
+  editarFranja: (id: number, datos: DatosFranja & { estado: EstadoConfiguracion }) => api.put<FranjaAdmin>(`/admin/franjas/${id}`, datos),
 };
+
+export type EstadoConfiguracion = 'ACTIVA' | 'INACTIVA';
+
+/** Pedidos por entregar (de hoy en adelante) que usan la zona o la franja. */
+export interface ZonaAdmin {
+  id: number;
+  nombre: string;
+  estado: EstadoConfiguracion;
+  pedidosPendientes: number;
+}
+
+export interface DatosFranja {
+  /** HH:MM */
+  horaInicio: string;
+  horaFin: string;
+  cupoMaximo: number;
+}
+
+export interface FranjaAdmin {
+  id: number;
+  /** HH:MM:SS */
+  horaInicio: string;
+  horaFin: string;
+  cupoMaximo: number;
+  estado: EstadoConfiguracion;
+  pedidosPendientes: number;
+}
 
 export interface Repartidor {
   id: number;
