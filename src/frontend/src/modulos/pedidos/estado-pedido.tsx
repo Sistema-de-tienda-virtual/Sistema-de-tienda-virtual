@@ -6,6 +6,7 @@ const CLASE: Record<EstadoPedido, string> = {
   EN_CAMINO: 'estado-aviso',
   ENTREGADO: 'estado-activo',
   CANCELADO: 'estado-inactivo',
+  NO_ENTREGADO: 'estado-aviso',
 };
 
 /** Etiqueta del estado del pedido con su nombre en español (RN-22). */
