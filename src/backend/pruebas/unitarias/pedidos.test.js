@@ -45,6 +45,25 @@ test('HU-033 CA-3 y CA-4: solo se cancela desde Confirmado o En preparación', (
   assert.match(motivoRechazoTransicion('CANCELADO', 'CONFIRMADO', conRepartidor), /ya no cambia de estado/);
 });
 
+test('HU-036 CA-4: En camino puede quedar No entregado, que se reprograma o se cancela', () => {
+  assert.equal(motivoRechazoTransicion('EN_CAMINO', 'NO_ENTREGADO', conRepartidor), null);
+  assert.equal(motivoRechazoTransicion('NO_ENTREGADO', 'EN_PREPARACION', conRepartidor), null);
+  assert.equal(motivoRechazoTransicion('NO_ENTREGADO', 'CANCELADO', conRepartidor), null);
+  assert.match(motivoRechazoTransicion('NO_ENTREGADO', 'ENTREGADO', conRepartidor), /solo avanza a «En preparación»/);
+  assert.match(motivoRechazoTransicion('EN_PREPARACION', 'NO_ENTREGADO', conRepartidor), /solo avanza a «En camino»/);
+});
+
+test('HU-033 CA-3 y HU-036 CA-4: cancelar o no entregar exige el motivo', () => {
+  const error = (cuerpo) => cambiarEstado.safeParse(cuerpo).error.issues[0];
+  assert.deepEqual(
+    [error({ estado: 'CANCELADO' }).path[0], error({ estado: 'CANCELADO' }).message],
+    ['motivo', 'Escribe el motivo.'],
+  );
+  assert.equal(error({ estado: 'NO_ENTREGADO', motivo: '   ' }).message, 'Escribe el motivo.');
+  assert.deepEqual(cambiarEstado.parse({ estado: 'CANCELADO', motivo: ' Sin flores ' }), { estado: 'CANCELADO', motivo: 'Sin flores' });
+  assert.deepEqual(cambiarEstado.parse({ estado: 'EN_CAMINO' }), { estado: 'EN_CAMINO', motivo: null });
+});
+
 test('AD15: no sale a reparto sin repartidor asignado', () => {
   assert.match(motivoRechazoTransicion('EN_PREPARACION', 'EN_CAMINO', sinRepartidor), /Asigna un repartidor/);
 });

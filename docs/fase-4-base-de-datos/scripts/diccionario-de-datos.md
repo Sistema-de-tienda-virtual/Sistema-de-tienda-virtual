@@ -836,3 +836,45 @@ Ante cualquier cambio en las tablas, campos, tipos de datos, relaciones, índice
 
 
 **\*\*Observación de revisión:\*\*** antes de considerar definitiva la documentación, comprobar que la definición completa de \`producto\` en el script SQL esté íntegra y que todos los nombres físicos coincidan con el esquema real de MySQL.
+---
+
+## Cambios posteriores (scripts adicionales)
+
+Cambios propuestos en la Fase 6 con un script aparte, según la regla 3.4.2 del plan de trabajo. Desde
+`05`, el total de tablas es **21**.
+
+### `05-pedidos-telefono-historial.sql`
+
+Motivo: HU-023 CA-1 (teléfono del destinatario), HU-033 CA-1 y CA-3 (fecha de cada cambio de estado
+y motivo de cancelación) y HU-036 CA-4 (pedido no entregado con motivo).
+
+**`pedido`**
+
+| Columna | Tipo | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| `telefono_destinatario` | VARCHAR(20) | NULL, CHECK `ck_pedido_telefono_destinatario` (mínimo 7 caracteres) | Teléfono de quien recibe. Nulo en pedidos anteriores al script; el checkout lo exige. |
+| `estado` | ENUM(..., `'NO_ENTREGADO'`) | NOT NULL, DEFAULT 'CONFIRMADO' | Se agrega `NO_ENTREGADO` al final del ENUM. Ciclo propuesto: EN_CAMINO → NO_ENTREGADO → EN_PREPARACION (reprogramar) o CANCELADO. |
+
+**`historial_estado_pedido`** (tabla nueva): un registro por cada cambio de estado de un pedido.
+
+| Columna | Tipo | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| `id_historial` | BIGINT UNSIGNED | PK, AI, NOT NULL | Identificador del registro. |
+| `id_pedido` | BIGINT UNSIGNED | FK → `pedido`, NOT NULL | Pedido que cambió. `ON DELETE CASCADE`: el historial es parte del pedido. |
+| `id_usuario` | BIGINT UNSIGNED | FK → `usuario`, NOT NULL | Quién hizo el cambio (cliente, administrador o repartidor). |
+| `estado_anterior` | ENUM de estados | NULL | Nulo en el primer registro, al crear el pedido. |
+| `estado_nuevo` | ENUM de estados | NOT NULL, CHECK `ck_historial_cambio` | Distinto del anterior. |
+| `motivo` | VARCHAR(255) | NULL, CHECK `ck_historial_motivo` | Obligatorio si `estado_nuevo` es CANCELADO o NO_ENTREGADO. |
+| `fecha_hora` | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | Fecha y hora del cambio. |
+
+Índices: `ix_historial_pedido_fecha (id_pedido, fecha_hora)` e `ix_historial_usuario`.
+
+**Cómo aplicarlo en una base ya creada** (el contenedor solo corre los scripts al crear el volumen).
+Es idempotente, se puede repetir:
+
+```bash
+# Desde la raíz del repositorio
+docker exec -i tienda_virtual_mysql mysql -uroot -p"<MYSQL_ROOT_PASSWORD>" < docs/fase-4-base-de-datos/scripts/05-pedidos-telefono-historial.sql
+```
+
+O desde cero: `docker compose down -v && docker compose up -d` (borra los datos locales).
