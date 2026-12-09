@@ -3,6 +3,8 @@ import { EnConstruccion } from '../../componentes';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import ListadoPedidos from './listado-pedidos';
 import DetallePedido from './detalle-pedido';
+import MisPedidos from './mis-pedidos';
+import MiPedido from './mi-pedido';
 
 /**
  * Módulo pedidos: Checkout, historial del cliente y gestión de pedidos del administrador.
@@ -14,10 +16,8 @@ const rutas: RutasModulo = {
       path: 'checkout/*',
       element: <EnConstruccion modulo="Finalizar pedido" pantallas="R05 a R06 o C06 a C07" historias="HU-023, HU-024, HU-025, HU-026" />,
     },
-    {
-      path: 'mis-pedidos/*',
-      element: <EnConstruccion modulo="Mis pedidos" pantallas="R07 o C08 y C09" historias="HU-029, HU-030, HU-031" />,
-    },
+    { path: 'mis-pedidos', element: <MisPedidos /> },
+    { path: 'mis-pedidos/:id', element: <MiPedido /> },
   ],
   admin: [
     { path: 'pedidos', element: <ListadoPedidos /> },

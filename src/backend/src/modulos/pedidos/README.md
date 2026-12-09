@@ -11,10 +11,12 @@ Responsable: Juan Felipe Cortes Quintero (plan de la Fase 6, sección 4.3).
 
 ## Rutas implementadas
 
-Exigen sesión con rol CLIENTE: las usa el checkout.
+Exigen sesión con rol CLIENTE.
 
 | Método y ruta | Pantalla | Qué hace |
 | --- | --- | --- |
+| `GET /api/pedidos/mios` | R07 / C08 | Pedidos de la cuenta, del más reciente al más antiguo; mismos campos que el listado del administrador (HU-029) |
+| `GET /api/pedidos/:id` | R07 / C09 | Detalle de un pedido propio con `items`; 403 `SIN_PERMISO` si es de otra cuenta y 404 si no existe (HU-030) |
 | `GET /api/zonas` | R05 / C06 | Zonas `ACTIVA` con cobertura, ordenadas por nombre: `[{ id, nombre }]` (HU-023, RN-23) |
 | `GET /api/franjas?fecha=AAAA-MM-DD` | R05 / C06 | Franjas `ACTIVA` de esa fecha: `[{ id, horaInicio, horaFin, cupoMaximo, ocupados, disponibles, disponible, motivo }]` (HU-024) |
 
@@ -82,8 +84,6 @@ El precio de cada ítem es el congelado al confirmar (RN-13).
 Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
 
 - `POST /api/pedidos`
-- `GET /api/pedidos/mios`
-- `GET /api/pedidos/:id`
 
 ## A tener en cuenta
 
