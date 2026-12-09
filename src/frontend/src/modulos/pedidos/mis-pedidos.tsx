@@ -20,7 +20,7 @@ export default function MisPedidos() {
           <ErrorCarga mensaje={error} alReintentar={recargar} />
         ) : !datos?.length ? (
           <Vacio titulo="Aún no tienes pedidos">
-            <Link to="/">Explora el catálogo</Link> y haz tu primera compra.
+            <Link to="/catalogo">Explora el catálogo</Link> y haz tu primera compra.
           </Vacio>
         ) : (
           <div className="tabla-contenedor">

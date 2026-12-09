@@ -86,26 +86,26 @@ export default function DetalleUsuario() {
         <>
           {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
           {falla && <Alerta tipo="error">{falla}</Alerta>}
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+          <div className="rejilla-tarjetas">
             <section className="tarjeta">
               <h2>Datos de la cuenta</h2>
-              <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.5rem 1.5rem', margin: 0 }}>
-                <dt className="texto-suave">Nombre</dt><dd style={{ margin: 0 }}>{cuenta.nombre}</dd>
-                <dt className="texto-suave">Correo</dt><dd style={{ margin: 0 }}>{cuenta.correo}</dd>
-                <dt className="texto-suave">Estado</dt><dd style={{ margin: 0 }}><EtiquetaEstado estado={cuenta.estado} /></dd>
+              <dl className="lista-datos">
+                <dt>Nombre</dt><dd>{cuenta.nombre}</dd>
+                <dt>Correo</dt><dd>{cuenta.correo}</dd>
+                <dt>Estado</dt><dd><EtiquetaEstado estado={cuenta.estado} /></dd>
                 {cuenta.bloqueadoHasta && (
                   <>
-                    <dt className="texto-suave">Bloqueada hasta</dt>
-                    <dd style={{ margin: 0 }}>{formatoFecha(cuenta.bloqueadoHasta)} {cuenta.bloqueadoHasta.slice(11, 16)}</dd>
+                    <dt>Bloqueada hasta</dt>
+                    <dd>{formatoFecha(cuenta.bloqueadoHasta)} {cuenta.bloqueadoHasta.slice(11, 16)}</dd>
                   </>
                 )}
                 {cuenta.roles.includes('CLIENTE') && (
                   <>
-                    <dt className="texto-suave">También es</dt><dd style={{ margin: 0 }}>{NOMBRE_ROL.CLIENTE}</dd>
+                    <dt>También es</dt><dd>{NOMBRE_ROL.CLIENTE}</dd>
                   </>
                 )}
               </dl>
-              <hr className="acceso-separador" />
+              <hr className="separador" />
               {esPropia ? (
                 <p className="texto-pequeno texto-suave">No puedes desactivar tu propia cuenta.</p>
               ) : cuenta.estado === 'DESACTIVADO' ? (
@@ -131,7 +131,7 @@ export default function DetalleUsuario() {
               </button>
             </section>
           </div>
-          <p style={{ marginTop: '1.5rem' }}>
+          <p className="enlace-volver">
             <Link to="/admin/usuarios">← Volver al listado</Link>
           </p>
 

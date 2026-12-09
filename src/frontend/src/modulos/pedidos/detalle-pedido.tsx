@@ -9,13 +9,12 @@ import { CambioEstado } from './cambio-estado';
 import { EstadoPedidoEtiqueta } from './estado-pedido';
 import { servicioPedidos, textoFranja } from './servicio';
 
-const estiloDatos = { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.5rem 1.5rem', margin: 0 } as const;
 
 function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <>
-      <dt className="texto-suave">{titulo}</dt>
-      <dd style={{ margin: 0 }}>{children}</dd>
+      <dt>{titulo}</dt>
+      <dd>{children}</dd>
     </>
   );
 }
@@ -38,10 +37,10 @@ export default function DetallePedido() {
         <ErrorCarga mensaje={error ?? 'No fue posible cargar el pedido.'} alReintentar={recargar} />
       ) : (
         <>
-          <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
+          <div className="rejilla-tarjetas">
             <section className="tarjeta">
               <h2>Estado y entrega</h2>
-              <dl style={estiloDatos}>
+              <dl className="lista-datos">
                 <Dato titulo="Estado"><EstadoPedidoEtiqueta estado={pedido.estado} /></Dato>
                 <Dato titulo="Fecha de entrega">{formatoFecha(pedido.fechaEntrega)}</Dato>
                 <Dato titulo="Franja">{textoFranja(pedido)}</Dato>
@@ -60,7 +59,7 @@ export default function DetallePedido() {
 
             <section className="tarjeta">
               <h2>Comprador y destinatario</h2>
-              <dl style={estiloDatos}>
+              <dl className="lista-datos">
                 <Dato titulo="Comprador">{pedido.comprador}</Dato>
                 <Dato titulo="Cuenta">{pedido.cliente} · {pedido.correoCliente}</Dato>
                 <Dato titulo="Destinatario">{pedido.destinatario}</Dato>
@@ -79,7 +78,7 @@ export default function DetallePedido() {
             </section>
           </div>
 
-          <section className="tarjeta" style={{ marginTop: '1.5rem' }}>
+          <section className="tarjeta">
             <h2>Productos</h2>
             <div className="tabla-contenedor">
               <table className="tabla">
@@ -106,26 +105,26 @@ export default function DetallePedido() {
             <div className="tabla-pie"><strong>Total: {formatoPesos(pedido.total)}</strong></div>
           </section>
 
-          <section className="tarjeta" style={{ marginTop: '1.5rem' }}>
+          <section className="tarjeta">
             <h2>Historial de estados</h2>
             {!pedido.historial.length ? (
               <p className="texto-suave">Aún no hay cambios de estado registrados.</p>
             ) : (
-              <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.5rem' }}>
+              <ol className="lista-historial">
                 {pedido.historial.map((h, i) => (
                   <li key={i}>
                     <EstadoPedidoEtiqueta estado={h.estadoNuevo} />{' '}
                     <span className="texto-suave texto-pequeno">
                       {formatoFecha(h.fechaHora)} {h.fechaHora.slice(11, 16)} · {h.usuario}
                     </span>
-                    {h.motivo && <div className="texto-pequeno">Motivo: {h.motivo}</div>}
+                    {h.motivo && <p className="texto-pequeno">Motivo: {h.motivo}</p>}
                   </li>
                 ))}
               </ol>
             )}
           </section>
 
-          <p style={{ marginTop: '1.5rem' }}>
+          <p className="enlace-volver">
             <Link to="/admin/pedidos">← Volver al listado</Link>
           </p>
         </>

@@ -11,8 +11,8 @@ import { servicioEntregas, textoDireccion } from './servicio';
 function Indicador({ titulo, valor }: { titulo: string; valor: number }) {
   return (
     <section className="tarjeta">
-      <p className="texto-suave texto-pequeno" style={{ margin: 0 }}>{titulo}</p>
-      <p style={{ fontSize: '2rem', fontWeight: 600, margin: '0.25rem 0 0' }}>{valor}</p>
+      <p className="indicador-titulo">{titulo}</p>
+      <p className="indicador-valor">{valor}</p>
     </section>
   );
 }
@@ -40,7 +40,7 @@ export default function ResumenRepartidor() {
         <ErrorCarga mensaje={error} alReintentar={recargar} />
       ) : (
         <>
-          <div style={{ display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', marginBottom: '1.5rem' }}>
+          <div className="rejilla-indicadores">
             <Indicador titulo="Por entregar hoy" valor={activas.filter((e) => e.fechaEntrega === hoy).length} />
             <Indicador titulo="En camino" valor={activas.filter((e) => e.estado === 'EN_CAMINO').length} />
             <Indicador titulo="Pendientes en total" valor={activas.length} />
@@ -52,16 +52,16 @@ export default function ResumenRepartidor() {
             {!activas.length ? (
               <Vacio titulo="No tienes entregas asignadas">Cuando el administrador te asigne un pedido aparecerá aquí.</Vacio>
             ) : (
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.75rem' }}>
+              <ul className="lista-filas">
                 {activas.slice(0, 3).map((e) => (
-                  <li key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+                  <li key={e.id}>
                     <span>
                       <strong>{e.codigo}</strong> · {e.destinatario}
-                      <span className="texto-pequeno texto-suave" style={{ display: 'block' }}>
+                      <small className="texto-suave">
                         {formatoFecha(e.fechaEntrega)}, {textoFranja(e)} · {textoDireccion(e)}
-                      </span>
+                      </small>
                     </span>
-                    <span style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                    <span className="fila-acciones">
                       <EstadoPedidoEtiqueta estado={e.estado} />
                       <Link to={`/repartidor/entregas/${e.id}`}>Ver →</Link>
                     </span>
@@ -70,7 +70,7 @@ export default function ResumenRepartidor() {
               </ul>
             )}
             {activas.length > 3 && (
-              <p style={{ marginTop: '1rem' }}><Link to="/repartidor/entregas">Ver todas mis entregas →</Link></p>
+              <p className="enlace-volver"><Link to="/repartidor/entregas">Ver todas mis entregas →</Link></p>
             )}
           </section>
         </>

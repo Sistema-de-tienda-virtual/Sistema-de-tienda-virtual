@@ -159,3 +159,52 @@
 .logo-nombre { font-family: var(--fuente-titulos); font-size: var(--texto-xl); line-height: 1.1; }
 .logo-sub { font-size: var(--texto-xs); color: var(--color-primario); letter-spacing: 0.06em; text-transform: uppercase; }
 .campo-contrasena input::-ms-reveal { display: none; }
+
+/* ---------- Diseño de páginas de detalle (pedidos, entregas, usuarios) ---------- */
+/* Rejilla de tarjetas que se acomoda sola en móvil. */
+.rejilla-tarjetas { display: grid; gap: var(--espacio-5); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; }
+.rejilla-tarjetas + .tarjeta, .tarjeta + .rejilla-tarjetas { margin-top: var(--espacio-5); }
+.rejilla-indicadores { display: grid; gap: var(--espacio-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: var(--espacio-5); }
+
+/* Pares título / valor (dl). */
+.lista-datos { display: grid; grid-template-columns: auto 1fr; gap: var(--espacio-2) var(--espacio-5); margin: 0; }
+.lista-datos dt { color: var(--color-texto-suave); }
+.lista-datos dd { margin: 0; }
+
+.lista-simple { margin: 0; padding-left: var(--espacio-5); }
+.lista-simple li + li { margin-top: var(--espacio-1); }
+
+/* Título con una etiqueta o acción a la derecha. */
+.fila-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--espacio-4); flex-wrap: wrap; }
+.fila-titulo h1, .fila-titulo h2 { margin-bottom: 0; }
+.fila-acciones { display: flex; gap: var(--espacio-3); flex-wrap: wrap; align-items: center; }
+
+.separador { border: none; border-top: 1px solid var(--color-borde); margin: var(--espacio-5) 0; }
+.enlace-volver { display: inline-block; margin-top: var(--espacio-5); }
+.texto-total { margin-top: var(--espacio-4); font-weight: 600; color: var(--color-titulo); }
+.sin-salto { white-space: nowrap; }
+
+/* Indicador numérico del resumen (D01). */
+.indicador-titulo { margin: 0; font-size: var(--texto-sm); color: var(--color-texto-suave); }
+.indicador-valor { margin: var(--espacio-1) 0 0; font-family: var(--fuente-titulos); font-size: var(--texto-2xl); color: var(--color-titulo); }
+
+/* Lista de próximas entregas del resumen. */
+.lista-filas { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espacio-3); }
+.lista-filas > li { display: flex; justify-content: space-between; gap: var(--espacio-4); flex-wrap: wrap; padding-bottom: var(--espacio-3); border-bottom: 1px solid var(--color-borde); }
+.lista-filas > li:last-child { border-bottom: none; padding-bottom: 0; }
+.lista-filas small { display: block; }
+
+/* Avance del pedido (HU-030 CA-2). */
+.progreso-pedido { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--espacio-2); list-style: none; padding: 0; margin: 0; }
+.progreso-pedido li { text-align: center; font-size: var(--texto-sm); color: var(--color-texto-suave); }
+.progreso-pedido li::before { content: ''; display: block; height: 6px; border-radius: var(--radio-pill); background: var(--color-borde); margin-bottom: var(--espacio-2); }
+.progreso-pedido li.hecho { color: var(--color-texto); }
+.progreso-pedido li.hecho::before { background: var(--degradado-primario); }
+.progreso-pedido li[aria-current='step'] { font-weight: 600; color: var(--color-primario-oscuro); }
+.progreso-pedido + p { margin-top: var(--espacio-4); }
+
+/* Historial de estados del pedido (HU-033 CA-1): línea de tiempo con la marca. */
+.lista-historial { list-style: none; margin: 0; padding: 0 0 0 var(--espacio-5); border-left: 2px solid var(--color-primario-borde); display: grid; gap: var(--espacio-4); }
+.lista-historial li { position: relative; }
+.lista-historial li::before { content: ''; position: absolute; left: calc(-1 * var(--espacio-5) - 6px); top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primario); }
+.lista-historial p { margin: var(--espacio-1) 0 0; }
