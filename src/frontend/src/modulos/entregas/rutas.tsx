@@ -1,37 +1,16 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import ResumenRepartidor from './resumen-repartidor';
+import MisEntregas from './mis-entregas';
+import DetalleEntrega from './detalle-entrega';
+import HistorialEntregas from './historial-entregas';
 
-/**
- * Módulo entregas: Vistas del repartidor.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
- */
+/** Módulo entregas: vistas del repartidor (HU-035, HU-036). Ver README.md de esta carpeta. */
 const rutas: RutasModulo = {
   repartidor: [
-    {
-      index: true,
-      element: (
-        <PaginaPanel migas="Resumen del repartidor" titulo="Resumen del repartidor">
-          <EnConstruccion modulo="Resumen del repartidor" pantallas="D01" historias="HU-035" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'entregas/*',
-      element: (
-        <PaginaPanel migas="Mis entregas" titulo="Mis entregas">
-          <EnConstruccion modulo="Mis entregas" pantallas="D02, D03" historias="HU-035, HU-036" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'historial/*',
-      element: (
-        <PaginaPanel migas="Historial de entregas" titulo="Historial de entregas">
-          <EnConstruccion modulo="Historial de entregas" pantallas="D04" historias="HU-035" />
-        </PaginaPanel>
-      ),
-    },
+    { index: true, element: <ResumenRepartidor /> },
+    { path: 'entregas', element: <MisEntregas /> },
+    { path: 'entregas/:id', element: <DetalleEntrega /> },
+    { path: 'historial', element: <HistorialEntregas /> },
   ],
 };
 
