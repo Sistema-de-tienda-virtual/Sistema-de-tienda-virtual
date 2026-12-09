@@ -1,5 +1,6 @@
-import { consultar, consultarUno } from '../../config/db.js';
+import { consultar, consultarUno, transaccion } from '../../config/db.js';
 import { errores } from '../../comun/errores.js';
+import { motivoRechazoTransicion } from './estados.js';
 import { ahoraLocal, disponibilidadFranja } from './franjas.js';
 import { codigoPedido, interpretarBusqueda } from './formato.js';
 
@@ -101,4 +102,27 @@ export async function obtenerPedido(id) {
     [id],
   );
   return { ...aPedido(fila), items };
+}
+
+// ---------------------------------------------------------------------------
+// Cambio de estado: HU-033
+// ---------------------------------------------------------------------------
+
+/**
+ * AD13 Cambiar estado. Respeta el ciclo (RN-29, AD16) y al marcar ENTREGADO guarda
+ * la fecha y hora real (ck_pedido_entrega_real). El pedido se bloquea con FOR UPDATE
+ * para que dos cambios simultáneos no se salten el ciclo.
+ */
+export async function cambiarEstado(id, { estado }) {
+  await transaccion(async (cx) => {
+    const [filas] = await cx.execute('SELECT estado, id_repartidor FROM pedido WHERE id_pedido = ? FOR UPDATE', [id]);
+    if (!filas.length) throw errores.noEncontrado('El pedido no existe.');
+    const rechazo = motivoRechazoTransicion(filas[0].estado, estado, { tieneRepartidor: filas[0].id_repartidor !== null });
+    if (rechazo) throw errores.reglaNegocio(rechazo);
+    await cx.execute(
+      `UPDATE pedido SET estado = ?, fecha_hora_entrega_real = ${estado === 'ENTREGADO' ? 'NOW()' : 'NULL'} WHERE id_pedido = ?`,
+      [estado, id],
+    );
+  });
+  return obtenerPedido(id);
 }
