@@ -1,19 +1,12 @@
-# Módulo `promociones` (frontend)
+# HU-014 · Promociones de temporada
 
-Responsable: Ivan Andrés Cortes Olaya. Promociones por temporada.
+| Pantalla | Ruta |
+| --- | --- |
+| AD40 · Listado de promociones | /admin/promociones |
+| AD41 · Crear promoción | /admin/promociones/nueva |
+| AD41 · Editar promoción | /admin/promociones/:id/editar |
+| AD42 · Conflicto de promoción | Estado de AD41 devuelto por HTTP 409 |
 
-| Pantalla | Ruta | Figma | Historias |
-| --- | --- | --- | --- |
-| Promociones | `/admin/promociones` | AD40 a AD42 | HU-014 |
+AD41 usa el mismo formulario para POST y PUT. AD42 muestra el producto, la campaña existente y su vigencia. **Corregir promoción** restaura el borrador y devuelve el foco al nombre de la campaña. **Volver al listado** abandona el borrador. En ambas opciones, el conflicto deja intacta la campaña persistida.
 
-## Cómo trabajar en este módulo
-
-- `rutas.tsx` declara las rutas del módulo por zona (`tienda`, `cliente`, `admin`, ...). La aplicación
-  las monta sola en `src/rutas.tsx` con el layout y la protección de rol que corresponden.
-- Las pantallas van en esta carpeta, una por archivo, en minúsculas con guiones (`listado-productos.tsx`).
-- Para hablar con la API se usa `api` de `src/api/cliente.ts`; los errores llegan como `ErrorApi`
-  con el formato común y `error.porCampo()` da los mensajes por campo.
-- Formularios, alertas, confirmaciones y estados de carga: `src/componentes`.
-- Colores, tipografía y espacios: variables de `src/estilos/tokens.css` (Guía de estilo del Figma).
-
-Los módulos `acceso`, `usuarios` y `catalogo-admin` sirven de ejemplo completo.
+Ejecutar **npm test -- pruebas/promociones.test.tsx pruebas/catalogo** y **npm run build** desde el frontend. Las pruebas focalizadas cubren el listado, el alta, la edición en conflicto, la conservación del borrador, el retorno y el foco.

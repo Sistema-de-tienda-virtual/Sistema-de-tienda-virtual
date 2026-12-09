@@ -11,6 +11,26 @@ body,
   min-height: 100%;
 }
 
+/* Barras de desplazamiento delgadas con los colores de la marca. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primario-borde) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--color-primario-borde);
+  border-radius: var(--radio-pill);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primario);
+}
+
 body {
   font-family: var(--fuente-texto);
   font-size: var(--texto-md);

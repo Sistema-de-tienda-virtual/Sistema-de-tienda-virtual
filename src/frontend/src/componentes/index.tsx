@@ -2,7 +2,7 @@
  * Componentes comunes de la interfaz. Se usan en todos los módulos para que
  * los formularios, mensajes y confirmaciones se vean igual en todo el sistema.
  */
-import { useEffect, useId, useRef, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
 import { Icono } from './iconos';
 
@@ -21,10 +21,37 @@ interface PropsCampoBase {
 
 export function Campo({ etiqueta, error, ayuda, className = '', ...props }: PropsCampoBase & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
+  const [visible, setVisible] = useState(false);
+  const esContrasena = props.type === 'password';
+  const entrada = (
+    <input
+      id={id}
+      aria-invalid={!!error}
+      aria-describedby={error || ayuda ? `${id}-nota` : undefined}
+      {...props}
+      type={esContrasena && visible ? 'text' : props.type}
+    />
+  );
   return (
     <div className={`campo ${error ? 'campo-con-error' : ''} ${className}`}>
       <label htmlFor={id}>{etiqueta}</label>
-      <input id={id} aria-invalid={!!error} aria-describedby={error || ayuda ? `${id}-nota` : undefined} {...props} />
+      {esContrasena ? (
+        <div className="campo-contrasena">
+          {entrada}
+          <button
+            type="button"
+            className="campo-contrasena-ojo"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={visible}
+            aria-controls={id}
+          >
+            <Icono nombre={visible ? 'ojo-tachado' : 'ojo'} tamano={20} />
+          </button>
+        </div>
+      ) : (
+        entrada
+      )}
       {error ? (
         <span id={`${id}-nota`} className="campo-error">{error}</span>
       ) : ayuda ? (
