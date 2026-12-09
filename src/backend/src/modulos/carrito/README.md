@@ -75,7 +75,7 @@ comprobación de que coincida con el `sub` firmado, igual que en carrito.
 
 | Firma | Resultado |
 | --- | --- |
-| `leerParaCheckout(conexion, idUsuario)` | `Promise<CarritoCheckout>`. Lee las líneas del cliente, valida cantidades, estado y stock, y recalcula importes con el precio y la promoción vigentes en la lectura. |
+| `leerParaCheckout(conexion, idUsuario)` | `Promise<CarritoCheckout>`. Lee las líneas del cliente, valida cantidades, estado y stock, y recalcula importes con el precio y la promoción vigentes en la lectura. Exige un precio unitario neto mayor que cero en cada línea. |
 | `vaciar(conexion, idUsuario)` | `Promise<void>`. Elimina las líneas del cliente y conserva su cabecera. Es una operación vacía si el cliente carece de líneas. |
 | `adquirirBloqueoCarrito(conexion, idUsuario)` | `Promise<boolean>`. `true` si adquiere el mismo bloqueo que las escrituras HTTP, `false` si se agotan los tres segundos de espera. |
 | `liberarBloqueoCarrito(conexion, idUsuario)` | `Promise<boolean>`. `true` confirma el desbloqueo por esa sesión. Ante `false` o error, descartar la conexión. |
@@ -120,6 +120,7 @@ del pedido y `total` como total neto de productos.
 | `CARRITO_VACIO` | 409 | Carrito sin líneas. |
 | `INVENTARIO_NO_DISPONIBLE` | 409 | Producto sin registro de inventario. |
 | `STOCK_INSUFICIENTE` | 409 | La cantidad supera el stock, incluso si está agotado. |
+| `PRECIO_NETO_INVALIDO` | 409 | Al menos una línea tiene precio unitario neto de cero. |
 | `CARRITO_OCUPADO` | 409 | Bloqueo mutuo o espera SQL agotada. Checkout traduce también el `false` de adquisición a este código. |
 | `CONFLICTO_CARRITO` | 409 | Conflicto de restricciones de MySQL. |
 | `IMPORTE_INVALIDO` | 500 | Cantidad o datos monetarios almacenados fuera del dominio del cálculo. |
@@ -206,11 +207,11 @@ async function confirmarConCarrito(idUsuario, procesarCompra) {
 Pedidos debe acordar con esos módulos cómo conservar la precisión de IDs e importes y validar
 el rango de `pedido.total` (`DECIMAL(12,2)`) antes de persistir.
 
-**Decisión conjunta pendiente entre Carrito y Pedidos.** El precio neto puede ser `"0.00"`
-con una promoción del 100 % o por redondeo. La tabla `item_pedido` rechaza ese valor mediante
-`CONSTRAINT ck_item_pedido_precio CHECK (precio_unitario > 0)` en
+Una promoción existente del 100 % o el redondeo a centavos puede dejar el precio unitario
+neto en `"0.00"`. La lectura HTTP conserva ese importe. Checkout devuelve
+`409 PRECIO_NETO_INVALIDO` y conserva el carrito y el stock. La tabla `item_pedido`
+exige `precio_unitario > 0` mediante `ck_item_pedido_precio` en
 [`01-crear-tablas.sql`](../../../../../docs/fase-4-base-de-datos/scripts/01-crear-tablas.sql#L324).
-Ambos módulos deben acordar cómo representar esos ítems antes de habilitar su confirmación.
 
 ## Pruebas y repetición local
 

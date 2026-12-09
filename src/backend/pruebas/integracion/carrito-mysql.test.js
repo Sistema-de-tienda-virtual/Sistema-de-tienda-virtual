@@ -245,6 +245,26 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
       assert.equal(items[0].promocion.id, String(promociones[2]));
       assert.equal(items[0].precioUnitarioVigente, '0.04');
     });
+    const stockAntes = await consultarUno(
+      'SELECT stock_actual FROM inventario WHERE id_producto = ?', [producto],
+    );
+    for (const porcentaje of ['100.00', '99.99']) {
+      await consultar(
+        'UPDATE promocion SET porcentaje_descuento = ? WHERE id_promocion = ?',
+        [porcentaje, promociones[2]],
+      );
+      const antes = await pedir('/carrito', 200, a);
+      assert.equal(antes.items[0].precioUnitarioVigente, '0.00');
+      await assert.rejects(leer(a), { estado: 409, codigo: 'PRECIO_NETO_INVALIDO' });
+      assert.deepEqual(await pedir('/carrito', 200, a), antes);
+      assert.deepEqual(await consultarUno(
+        'SELECT stock_actual FROM inventario WHERE id_producto = ?', [producto],
+      ), stockAntes);
+    }
+    await consultar(
+      'UPDATE promocion SET porcentaje_descuento = 60 WHERE id_promocion = ?',
+      [promociones[2]],
+    );
     const carroB = await pedir('/carrito', 200, b);
     await assert.rejects(
       checkout(a, async (conexion, idUsuario) => {

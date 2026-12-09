@@ -58,6 +58,14 @@ export function leerParaCheckout(conexion, idUsuario) {
     }
     const pricing = calculateCartPricing(rows);
     for (const row of rows) validateStock(row, row.cantidad);
+    // El cálculo en centavos solo produce precios netos no negativos.
+    if (pricing.items.some((item) => item.precioUnitarioVigente === '0.00')) {
+      throw new ErrorApi(
+        409,
+        'PRECIO_NETO_INVALIDO',
+        'Hay un producto con precio unitario neto de cero. Revisa el carrito antes de confirmar.',
+      );
+    }
     return snapshot(pricing);
   });
 }
