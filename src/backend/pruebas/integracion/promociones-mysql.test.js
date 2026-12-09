@@ -31,8 +31,19 @@ test('HU-014: permisos, vigencia, concurrencia y rollback en MySQL aislado', asy
     assert.equal((await pedir(path, metodo, cuerpo, cliente)).estado, 403);
   }
 
+  const porcentajesInvalidos = ['0', '100', '100.01', '0.001'];
+  async function verificarPorcentajeInvalido(path, metodo, porcentaje) {
+    const respuesta = await pedir(path, metodo, { ...promocion, porcentaje }, admin);
+    assert.equal(respuesta.estado, 400);
+    assert.deepEqual(respuesta.datos.error.detalles, [{
+      campo: 'porcentaje',
+      mensaje: 'Ingresa un porcentaje mayor que 0 y menor que 100 con máximo dos decimales',
+    }]);
+  }
+  for (const porcentaje of porcentajesInvalidos) {
+    await verificarPorcentajeInvalido(ruta, 'POST', porcentaje);
+  }
   for (const cambio of [
-    { porcentaje: '0' }, { porcentaje: '100.01' }, { porcentaje: '0.001' },
     { inicio: '2026-02-30' }, { fin: '1000-01-01' }, { productos: ['999'] },
     { productos: ['1' + String.fromCharCode(10)] }, { productos: [] }, { productos: ['1', '1'] }, { nombre: ' ' },
   ]) {
@@ -56,6 +67,9 @@ test('HU-014: permisos, vigencia, concurrencia y rollback en MySQL aislado', asy
     [['Rosa roja', creada.nombre, hoy, hoy]],
   );
   const detalle = ruta + '/' + creada.id;
+  for (const porcentaje of porcentajesInvalidos) {
+    await verificarPorcentajeInvalido(detalle, 'PUT', porcentaje);
+  }
   assert.deepEqual((await pedir(detalle, 'GET', undefined, admin)).datos, creada);
   assert.equal(creada.vigencia, 'ACTIVA');
   assert.equal((await pedir('/productos/1')).datos.precio, '6000.00');
@@ -71,8 +85,13 @@ test('HU-014: permisos, vigencia, concurrencia y rollback en MySQL aislado', asy
   assert.equal(carrito.datos.descuentoTotal, '4000.00');
   assert.equal(carrito.datos.total, '12000.00');
 
-  const otra = { ...promocion, nombre: 'Segunda campaña', productos: ['2'], porcentaje: '100' };
-  assert.equal((await pedir(ruta, 'POST', otra, admin)).estado, 201);
+  const otra = { ...promocion, nombre: 'Segunda campaña', productos: ['2'], porcentaje: '0.01' };
+  const segunda = await pedir(ruta, 'POST', otra, admin);
+  assert.equal(segunda.estado, 201);
+  assert.equal(segunda.datos.porcentaje, '0.01');
+  const segundaEditada = await pedir(ruta + '/' + segunda.datos.id, 'PUT', { ...otra, porcentaje: '99.99' }, admin);
+  assert.equal(segundaEditada.estado, 200);
+  assert.equal(segundaEditada.datos.porcentaje, '99.99');
   assert.equal((await pedir(detalle, 'PUT', { ...promocion, productos: ['1', '2'] }, admin)).estado, 409);
   assert.deepEqual((await pedir(detalle, 'GET', undefined, admin)).datos, creada);
 
@@ -82,10 +101,13 @@ test('HU-014: permisos, vigencia, concurrencia y rollback en MySQL aislado', asy
   assert.equal((await pedir(ruta, 'POST', { ...promocion, nombre: 'Fallo de prueba', inicio: '9999-01-01', fin: '9999-01-01' }, admin)).estado, 500);
   assert.equal((await pedir(ruta, 'GET', undefined, admin)).datos.length, 2);
 
-  const editada = await pedir(detalle, 'PUT', { ...promocion, porcentaje: '12.34', inicio: '9999-01-01', fin: '9999-01-01' }, admin);
+  const editada = await pedir(detalle, 'PUT', { ...promocion, porcentaje: '0.01', inicio: '9999-01-01', fin: '9999-01-01' }, admin);
   assert.equal(editada.estado, 200);
-  assert.equal(editada.datos.porcentaje, '12.34');
+  assert.equal(editada.datos.porcentaje, '0.01');
   assert.equal(editada.datos.vigencia, 'PROGRAMADA');
+  const maxima = await pedir(ruta, 'POST', { ...promocion, porcentaje: '99.99', inicio: '9999-02-01', fin: '9999-02-01' }, admin);
+  assert.equal(maxima.estado, 201);
+  assert.equal(maxima.datos.porcentaje, '99.99');
   assert.equal((await pedir('/productos/1')).datos.precio, '8000.00');
   assert.equal((await pedir('/productos/1')).datos.disponibilidad, 'DISPONIBLE');
 });

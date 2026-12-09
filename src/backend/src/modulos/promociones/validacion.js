@@ -27,7 +27,7 @@ function normalizarPorcentaje(valor) {
   const entero = Number(partes[1]);
   const decimales = (partes[2] ?? '').padEnd(2, '0');
   const centesimas = entero * 100 + Number(decimales);
-  return centesimas > 0 && centesimas <= 10000 ? entero + '.' + decimales : null;
+  return centesimas > 0 && centesimas < 10000 ? entero + '.' + decimales : null;
 }
 
 export function validarPromocion(datos) {
@@ -39,7 +39,7 @@ export function validarPromocion(datos) {
   if (typeof nombre !== 'string' || !nombre.trim() || [...nombre.trim()].length > 255) {
     agregar('nombre', 'Escribe un nombre de 1 a 255 caracteres.');
   }
-  if (!descuento) agregar('porcentaje', 'Ingresa un porcentaje mayor que 0 y hasta 100 con máximo dos decimales.');
+  if (!descuento) agregar('porcentaje', 'Ingresa un porcentaje mayor que 0 y menor que 100 con máximo dos decimales');
   if (!fechaValida(inicio)) agregar('inicio', 'Ingresa una fecha de inicio válida.');
   if (!fechaValida(fin)) agregar('fin', 'Ingresa una fecha de fin válida.');
   else if (fechaValida(inicio) && fin < inicio) agregar('fin', 'La fecha de fin debe ser igual o posterior al inicio.');
