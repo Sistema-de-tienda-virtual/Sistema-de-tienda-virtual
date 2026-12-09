@@ -1,21 +1,15 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import { PaymentDetail } from '../../payments/PaymentDetail';
+import { PaymentHistory } from '../../payments/PaymentHistory';
+import { PaymentsList } from '../../payments/PaymentsList';
+import '../responsabilidad-44.css';
+import '../../pages/pages.css';
 
-/**
- * Módulo pagos: Pago simulado y consulta de transacciones.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
- */
 const rutas: RutasModulo = {
   admin: [
-    {
-      path: 'pagos/*',
-      element: (
-        <PaginaPanel migas="Transacciones" titulo="Transacciones">
-          <EnConstruccion modulo="Transacciones" pantallas="P01 a P05; AD71, AD72" historias="HU-027, HU-028" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'pagos', element: <PaymentsList /> },
+    { path: 'pagos/historial', element: <PaymentHistory /> },
+    { path: 'pagos/:reference', element: <PaymentDetail /> },
   ],
 };
 

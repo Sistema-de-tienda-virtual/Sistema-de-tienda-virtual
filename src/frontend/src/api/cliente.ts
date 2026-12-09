@@ -68,12 +68,21 @@ async function solicitar<T>(metodo: string, ruta: string, cuerpo?: unknown, cons
   const datos = await respuesta.json().catch(() => null);
 
   if (!respuesta.ok) {
-    const error = datos?.error;
+    const error = datos?.error ?? datos;
+    const errores = error?.erroresDeCampo ?? error?.detalles;
+    const detalles: DetalleError[] = Array.isArray(errores)
+      ? errores
+      : errores && typeof errores === 'object'
+        ? Object.entries(errores as Record<string, unknown>).map(([campo, mensaje]) => ({
+          campo,
+          mensaje: String(mensaje),
+        }))
+        : [];
     const errorApi = new ErrorApi(
       respuesta.status,
       error?.codigo ?? 'ERROR',
       error?.mensaje ?? 'Ocurrió un error inesperado. Intenta de nuevo.',
-      error?.detalles ?? [],
+      detalles,
     );
     if (respuesta.status === 401 && token && ruta !== '/auth/login') {
       almacenSesion.borrar();

@@ -1,47 +1,29 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import { InventoryEntry } from '../../inventory/InventoryEntry';
+import { InventoryList } from '../../inventory/InventoryList';
+import { InventoryMovements } from '../../inventory/InventoryMovements';
+import { InventoryProductDetail } from '../../inventory/InventoryProductDetail';
+import { InventoryWaste } from '../../inventory/InventoryWaste';
+import { EmployeeInventorySelector } from './selector-empleado';
+import { EmployeeDashboard } from '../../employees/EmployeeDashboard';
+import '../responsabilidad-44.css';
+import '../../pages/pages.css';
 
-/**
- * Módulo inventario: Existencias, entradas, movimientos y merma; vistas del empleado.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
- */
 const rutas: RutasModulo = {
   admin: [
-    {
-      path: 'inventario/*',
-      element: (
-        <PaginaPanel migas="Inventario" titulo="Inventario">
-          <EnConstruccion modulo="Inventario" pantallas="AD30 a AD37" historias="HU-037, HU-039, HU-040" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'inventario', element: <InventoryList /> },
+    { path: 'inventario/producto/:productId', element: <InventoryProductDetail /> },
+    { path: 'inventario/movimientos/:productId', element: <InventoryMovements /> },
+    { path: 'inventario/entrada/:productId', element: <InventoryEntry /> },
+    { path: 'inventario/merma/:productId', element: <InventoryWaste /> },
   ],
   empleado: [
-    {
-      index: true,
-      element: (
-        <PaginaPanel migas="Resumen del empleado" titulo="Resumen del empleado">
-          <EnConstruccion modulo="Resumen del empleado" pantallas="E01" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'movimientos/*',
-      element: (
-        <PaginaPanel migas="Movimientos" titulo="Movimientos">
-          <EnConstruccion modulo="Movimientos" pantallas="E03 a E05" historias="HU-037" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'merma/*',
-      element: (
-        <PaginaPanel migas="Registrar merma" titulo="Registrar merma">
-          <EnConstruccion modulo="Registrar merma" pantallas="E06, E07" historias="HU-040" />
-        </PaginaPanel>
-      ),
-    },
+    { index: true, element: <EmployeeDashboard /> },
+    { path: 'movimientos', element: <EmployeeInventorySelector mode="movimientos" /> },
+    { path: 'movimientos/:productId', element: <InventoryMovements /> },
+    { path: 'producto/:productId', element: <InventoryProductDetail /> },
+    { path: 'merma', element: <EmployeeInventorySelector mode="merma" /> },
+    { path: 'merma/:productId', element: <InventoryWaste /> },
   ],
 };
 
