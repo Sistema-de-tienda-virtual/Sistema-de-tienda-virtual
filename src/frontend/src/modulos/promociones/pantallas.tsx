@@ -39,6 +39,7 @@ const estados = {
   PROGRAMADA: 'Programada',
 };
 const fecha = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ayudaPorcentaje = 'Ingresa un porcentaje mayor que 0 y menor que 100 con máximo dos decimales';
 const porcentaje = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 function vigencia(inicio: string, fin: string) {
   return fecha.formatRange(new Date(inicio), new Date(fin));
@@ -150,6 +151,11 @@ function Editor({ id, opciones, inicial }: { id?: string; opciones: Producto[]; 
     evento.preventDefault();
     if (guardando) return;
     setError('');
+    if (!/^\d{1,3}(?:\.\d{1,2})?$/.test(datos.porcentaje) ||
+        !evento.currentTarget.querySelector<HTMLInputElement>('[name=porcentaje]')?.validity.valid) {
+      setErrores({ porcentaje: ayudaPorcentaje });
+      return;
+    }
     setErrores({});
     setGuardando(true);
     try {
@@ -218,7 +224,7 @@ function Editor({ id, opciones, inicial }: { id?: string; opciones: Producto[]; 
             <Campo etiqueta="Fecha de inicio" type="date" required value={datos.inicio} onChange={(e) => setDatos({ ...datos, inicio: e.target.value })} error={errores.inicio} />
             <Campo etiqueta="Fecha de fin" type="date" required min={datos.inicio || undefined} value={datos.fin} onChange={(e) => setDatos({ ...datos, fin: e.target.value })} error={errores.fin} />
           </div>
-          <Campo className="promociones-porcentaje" etiqueta="Porcentaje de descuento" type="number" step="0.01" min="0.01" max="100" required value={datos.porcentaje}
+          <Campo name="porcentaje" className="promociones-porcentaje" etiqueta="Porcentaje de descuento" type="number" step="0.01" min="0.01" max="99.99" required ayuda={ayudaPorcentaje} value={datos.porcentaje}
             onChange={(e) => setDatos({ ...datos, porcentaje: e.target.value })} error={errores.porcentaje} />
         </fieldset>
         <div className="promociones-acciones">

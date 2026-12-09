@@ -4,6 +4,7 @@ import acceso from './acceso/rutas';
 import usuarios from './usuarios/rutas';
 import catalogoAdmin from './catalogo-admin/rutas';
 import catalogo from './catalogo/rutas';
+import inicio from './inicio/rutas';
 import carrito from './carrito/rutas';
 import promociones from './promociones/rutas';
 import pedidos from './pedidos/rutas';
@@ -16,6 +17,7 @@ export const modulos: RutasModulo[] = [
   acceso,
   usuarios,
   catalogoAdmin,
+  inicio,
   catalogo,
   carrito,
   promociones,

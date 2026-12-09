@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const maximoId = 18446744073709551615n;
-const id = z
+export const id = z
   .string()
   .refine(
     (valor) => /^[1-9][0-9]{0,19}$/.test(valor) && BigInt(valor) <= maximoId,
