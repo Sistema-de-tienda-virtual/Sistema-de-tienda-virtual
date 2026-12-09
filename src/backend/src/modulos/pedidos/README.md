@@ -71,6 +71,31 @@ Reglas de la asignación (HU-034, RN-25):
   muestra «No hay repartidores disponibles» (CA-4, AD15).
 - No hay notificaciones en el sistema, así que el aviso del cambio (CA-2) es el mensaje del panel.
 
+### Configuración de entregas (AD70)
+
+Exigen sesión con rol ADMINISTRADOR. Soporte de HU-023 y HU-024.
+
+| Método y ruta | Qué hace |
+| --- | --- |
+| `GET /api/admin/zonas` | Todas las zonas: `[{ id, nombre, estado, pedidosPendientes }]` |
+| `POST /api/admin/zonas` | `{ nombre }`: crea una zona `ACTIVA` (201) |
+| `PUT /api/admin/zonas/:id` | `{ nombre, estado }`: renombra, activa o desactiva |
+| `GET /api/admin/franjas` | Todas las franjas: `[{ id, horaInicio, horaFin, cupoMaximo, estado, pedidosPendientes }]` |
+| `POST /api/admin/franjas` | `{ horaInicio, horaFin, cupoMaximo }` (`HH:MM`): crea una franja `ACTIVA` (201) |
+| `PUT /api/admin/franjas/:id` | `{ horaInicio, horaFin, cupoMaximo, estado }` |
+
+Reglas:
+
+- No se borran: `zona` y `franja_horaria` tienen pedidos con FK `RESTRICT`, así que se desactivan.
+  Lo inactivo deja de salir en `GET /api/zonas` y `GET /api/franjas` (checkout), y los pedidos que
+  ya lo usan se entregan igual. `pedidosPendientes` cuenta los de hoy en adelante sin entregar ni cancelar.
+- Zona con nombre repetido (sin distinguir mayúsculas ni tildes) → 409 `CONFLICTO` en `nombre` (RN-23).
+- Franja: fin posterior a inicio y cupo de 1 a 500 (RN-24). Una franja activa no se puede cruzar
+  con otra activa, y las mismas horas no se repiten aunque la otra esté inactiva → 409 en `horaInicio`.
+- Bajar el cupo no toca pedidos confirmados: solo limita los nuevos.
+- Pendiente: fechas de alta demanda con cupos distintos (RN-25) y días de operación (RF-024) no tienen
+  tabla; se propondrán en otro script de base de datos.
+
 Cada pedido trae `codigo` (`AR-0001`), `cliente` y `correoCliente` (la cuenta), `comprador` y
 `destinatario` (RN-G2), `fechaEntrega`, `horaInicio`, `horaFin`, `repartidor` (o `null`), `total`,
 `estado`, `dedicatoria`, `fechaHoraEntregaReal` y `entrega: { direccion, barrio, ciudad, referencia, zona }`.
