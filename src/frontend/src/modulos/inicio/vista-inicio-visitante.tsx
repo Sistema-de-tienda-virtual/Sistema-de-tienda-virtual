@@ -1,27 +1,33 @@
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { Cargando, ErrorCarga, Icono } from '../../componentes';
 import { useCatalogQuery } from '../catalogo/use-consulta-catalogo';
 import { ProductAvailability, ProductImage, formatPrice } from '../catalogo/tarjeta-producto';
 import type { CatalogResponse, Product } from '../catalogo/tipos';
 import './inicio-visitante.css';
 
-function Hero() {
+export function HeroInicio({ nombre }: { nombre?: string }) {
   return (
     <section className="inicio-hero" aria-labelledby="inicio-titulo">
       <div className="inicio-hero__contenido">
-        <span className="inicio-eyebrow">Flores para cada momento</span>
-        <h1 id="inicio-titulo">Flores frescas que hablan por ti</h1>
+        <span className="inicio-eyebrow">
+          {nombre ? `¡Hola de nuevo, ${nombre}!` : 'Flores para cada momento'}
+        </span>
+        <h1 id="inicio-titulo">
+          {nombre ? `¿A quién sorprendemos hoy, ${nombre}?` : 'Flores frescas que hablan por ti'}
+        </h1>
         <p>
-          Encuentra arreglos florales hechos a mano en nuestro catálogo y
-          descubre opciones para cada ocasión.
+          {nombre
+            ? 'Arreglos florales hechos a mano con flores recién cortadas. Personaliza tu ramo y lo entregamos el mismo día.'
+            : 'Encuentra arreglos florales hechos a mano en nuestro catálogo y descubre opciones para cada ocasión.'}
         </p>
         <div className="inicio-hero__acciones">
           <Link className="boton boton-primario" to="/catalogo">
             <Icono nombre="bolsa" tamano={16} />
             Ver catálogo
           </Link>
-          <Link className="boton boton-secundario" to="/registro">
-            Crear cuenta
+          <Link className="boton boton-secundario" to={nombre ? '/mis-pedidos' : '/registro'}>
+            {nombre ? 'Mis pedidos' : 'Crear cuenta'}
           </Link>
         </div>
       </div>
@@ -284,16 +290,23 @@ function StoreBenefits() {
   );
 }
 
-export function InicioVisitante() {
+export function PortadaTienda({
+  hero,
+  seguimiento,
+}: {
+  hero: ReactNode;
+  seguimiento?: ReactNode;
+}) {
   const { result, lastData, retry } = useCatalogQuery<CatalogResponse>(
     '/productos?pagina=1',
   );
   const data = result.status === 'success' ? result.data : undefined;
 
   return (
-    <div className="inicio-visitante">
-      <Hero />
+    <div className={seguimiento ? 'inicio-visitante inicio-cliente' : 'inicio-visitante'}>
+      {hero}
       <div className="inicio-contenido">
+        {seguimiento}
         {result.status === 'error' || result.status === 'not-found' ? (
           <div className="inicio-error">
             <ErrorCarga
@@ -308,7 +321,7 @@ export function InicioVisitante() {
         />
         <CustomBouquetBanner />
         <StoreBenefits />
-        {result.status === 'success' && (
+        {!seguimiento && result.status === 'success' && (
           <p className="inicio-aviso-ranking">
             La tienda aún no publica un ranking de ventas para visitantes.
           </p>
@@ -316,4 +329,8 @@ export function InicioVisitante() {
       </div>
     </div>
   );
+}
+
+export function InicioVisitante() {
+  return <PortadaTienda hero={<HeroInicio />} />;
 }
