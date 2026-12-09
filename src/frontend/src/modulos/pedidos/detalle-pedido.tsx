@@ -64,6 +64,7 @@ export default function DetallePedido() {
                 <Dato titulo="Comprador">{pedido.comprador}</Dato>
                 <Dato titulo="Cuenta">{pedido.cliente} · {pedido.correoCliente}</Dato>
                 <Dato titulo="Destinatario">{pedido.destinatario}</Dato>
+                {pedido.telefonoDestinatario && <Dato titulo="Teléfono">{pedido.telefonoDestinatario}</Dato>}
                 {pedido.entrega ? (
                   <>
                     <Dato titulo="Dirección">{pedido.entrega.direccion}, {pedido.entrega.barrio}, {pedido.entrega.ciudad}</Dato>
@@ -103,6 +104,25 @@ export default function DetallePedido() {
               </table>
             </div>
             <div className="tabla-pie"><strong>Total: {formatoPesos(pedido.total)}</strong></div>
+          </section>
+
+          <section className="tarjeta" style={{ marginTop: '1.5rem' }}>
+            <h2>Historial de estados</h2>
+            {!pedido.historial.length ? (
+              <p className="texto-suave">Aún no hay cambios de estado registrados.</p>
+            ) : (
+              <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.5rem' }}>
+                {pedido.historial.map((h, i) => (
+                  <li key={i}>
+                    <EstadoPedidoEtiqueta estado={h.estadoNuevo} />{' '}
+                    <span className="texto-suave texto-pequeno">
+                      {formatoFecha(h.fechaHora)} {h.fechaHora.slice(11, 16)} · {h.usuario}
+                    </span>
+                    {h.motivo && <div className="texto-pequeno">Motivo: {h.motivo}</div>}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           <p style={{ marginTop: '1.5rem' }}>
