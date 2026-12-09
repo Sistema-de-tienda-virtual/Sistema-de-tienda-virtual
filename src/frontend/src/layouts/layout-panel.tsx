@@ -121,6 +121,7 @@ export const MENU_ADMINISTRADOR: ElementoMenu[] = [
   { texto: 'Productos', a: '/admin/productos' },
   { texto: 'Categorías y ocasiones', a: '/admin/categorias' },
   { texto: 'Inventario', a: '/admin/inventario' },
+  { texto: 'Pagos', a: '/admin/pagos' },
   { texto: 'Promociones', a: '/admin/promociones' },
   { texto: 'Usuarios y roles', a: '/admin/usuarios' },
   { texto: 'Consultas y reportes', a: '/admin/reportes' },

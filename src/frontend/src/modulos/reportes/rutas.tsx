@@ -1,29 +1,15 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
+import { Dashboard } from '../../pages/Dashboard';
+import { SalesReport } from '../../reports/SalesReport';
+import { TopProducts } from '../../reports/TopProducts';
+import '../responsabilidad-44.css';
+import '../../pages/pages.css';
 
-/**
- * Módulo reportes: Resumen del administrador y reportes.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
- */
 const rutas: RutasModulo = {
   admin: [
-    {
-      index: true,
-      element: (
-        <PaginaPanel migas="Resumen" titulo="Resumen">
-          <EnConstruccion modulo="Resumen" pantallas="AD10" />
-        </PaginaPanel>
-      ),
-    },
-    {
-      path: 'reportes/*',
-      element: (
-        <PaginaPanel migas="Consultas y reportes" titulo="Consultas y reportes">
-          <EnConstruccion modulo="Consultas y reportes" pantallas="AD60 a AD63" historias="HU-041, HU-042, HU-043" />
-        </PaginaPanel>
-      ),
-    },
+    { index: true, element: <Dashboard /> },
+    { path: 'reportes', element: <SalesReport /> },
+    { path: 'reportes/productos-mas-vendidos', element: <TopProducts /> },
   ],
 };
 
