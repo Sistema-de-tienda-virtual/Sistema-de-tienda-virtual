@@ -33,4 +33,14 @@ router.get('/admin/pedidos/:id', ...soloAdmin, validar({ params: idParam }), asy
   res.json(await servicio.obtenerPedido(req.params.id));
 });
 
+// HU-033: cambiar el estado respetando el ciclo (AD13, AD16, AD17, AD18).
+router.put('/admin/pedidos/:id/estado', ...soloAdmin, validar({ params: idParam, body: esquemas.cambiarEstado }), async (req, res) => {
+  res.json(await servicio.cambiarEstado(req.params.id, req.body, req.usuario.id));
+});
+
+// HU-034: asignar o cambiar el repartidor de un pedido en preparación (AD14, AD15).
+router.put('/admin/pedidos/:id/repartidor', ...soloAdmin, validar({ params: idParam, body: esquemas.asignarRepartidor }), async (req, res) => {
+  res.json(await servicio.asignarRepartidor(req.params.id, req.body));
+});
+
 export default router;

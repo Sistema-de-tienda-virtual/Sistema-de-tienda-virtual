@@ -4,6 +4,8 @@ import { Cargando, ErrorCarga } from '../../componentes';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import { formatoFecha, formatoPesos } from '../../utilidades/formato';
 import { useCarga } from '../../utilidades/use-carga';
+import { AsignarRepartidor } from './asignar-repartidor';
+import { CambioEstado } from './cambio-estado';
 import { EstadoPedidoEtiqueta } from './estado-pedido';
 import { servicioPedidos, textoFranja } from './servicio';
 
@@ -18,10 +20,10 @@ function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-/** AD12 Detalle del pedido. HU-032. Los cambios de estado y de repartidor llegan con HU-033 y HU-034. */
+/** AD12 Detalle del pedido (HU-032) con el cambio de estado (HU-033) y la asignación de repartidor (HU-034). */
 export default function DetallePedido() {
   const id = Number(useParams().id);
-  const { datos: pedido, cargando, error, recargar } = useCarga(() => servicioPedidos.obtenerAdmin(id), [id]);
+  const { datos: pedido, cargando, error, recargar, setDatos } = useCarga(() => servicioPedidos.obtenerAdmin(id), [id]);
 
   return (
     <PaginaPanel
@@ -52,12 +54,17 @@ export default function DetallePedido() {
               </dl>
             </section>
 
+            <CambioEstado pedido={pedido} alCambiar={setDatos} />
+
+            <AsignarRepartidor pedido={pedido} alCambiar={setDatos} />
+
             <section className="tarjeta">
               <h2>Comprador y destinatario</h2>
               <dl style={estiloDatos}>
                 <Dato titulo="Comprador">{pedido.comprador}</Dato>
                 <Dato titulo="Cuenta">{pedido.cliente} · {pedido.correoCliente}</Dato>
                 <Dato titulo="Destinatario">{pedido.destinatario}</Dato>
+                {pedido.telefonoDestinatario && <Dato titulo="Teléfono">{pedido.telefonoDestinatario}</Dato>}
                 {pedido.entrega ? (
                   <>
                     <Dato titulo="Dirección">{pedido.entrega.direccion}, {pedido.entrega.barrio}, {pedido.entrega.ciudad}</Dato>
@@ -97,6 +104,25 @@ export default function DetallePedido() {
               </table>
             </div>
             <div className="tabla-pie"><strong>Total: {formatoPesos(pedido.total)}</strong></div>
+          </section>
+
+          <section className="tarjeta" style={{ marginTop: '1.5rem' }}>
+            <h2>Historial de estados</h2>
+            {!pedido.historial.length ? (
+              <p className="texto-suave">Aún no hay cambios de estado registrados.</p>
+            ) : (
+              <ol style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '0.5rem' }}>
+                {pedido.historial.map((h, i) => (
+                  <li key={i}>
+                    <EstadoPedidoEtiqueta estado={h.estadoNuevo} />{' '}
+                    <span className="texto-suave texto-pequeno">
+                      {formatoFecha(h.fechaHora)} {h.fechaHora.slice(11, 16)} · {h.usuario}
+                    </span>
+                    {h.motivo && <div className="texto-pequeno">Motivo: {h.motivo}</div>}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           <p style={{ marginTop: '1.5rem' }}>

@@ -3,6 +3,76 @@ import assert from 'node:assert/strict';
 import { ahoraLocal, disponibilidadFranja, esFechaValida } from '../../src/modulos/pedidos/franjas.js';
 import { consultaFranjas, filtrosPedidos } from '../../src/modulos/pedidos/esquemas.js';
 import { codigoPedido, interpretarBusqueda } from '../../src/modulos/pedidos/formato.js';
+import { motivoRechazoAsignacion, motivoRechazoTransicion } from '../../src/modulos/pedidos/estados.js';
+import { asignarRepartidor, cambiarEstado } from '../../src/modulos/pedidos/esquemas.js';
+
+test('HU-034: el repartidor se asigna o se cambia solo En preparación', () => {
+  assert.equal(motivoRechazoAsignacion('EN_PREPARACION'), null);
+  assert.equal(motivoRechazoAsignacion('CONFIRMADO'), 'El pedido debe estar en preparación antes de asignar repartidor.');
+  for (const estado of ['EN_CAMINO', 'ENTREGADO', 'CANCELADO']) {
+    assert.match(motivoRechazoAsignacion(estado), /No se puede cambiar el repartidor/, estado);
+  }
+});
+
+test('HU-034: el cuerpo exige un id de repartidor', () => {
+  assert.deepEqual(asignarRepartidor.parse({ idRepartidor: '7' }), { idRepartidor: 7 });
+  for (const cuerpo of [{}, { idRepartidor: 0 }, { idRepartidor: 'x' }]) {
+    assert.equal(asignarRepartidor.safeParse(cuerpo).error.issues[0].message, 'Selecciona un repartidor.', JSON.stringify(cuerpo));
+  }
+});
+
+const conRepartidor = { tieneRepartidor: true };
+const sinRepartidor = { tieneRepartidor: false };
+
+test('RN-29 / HU-033 CA-1: el pedido avanza un paso a la vez por el ciclo', () => {
+  assert.equal(motivoRechazoTransicion('CONFIRMADO', 'EN_PREPARACION', sinRepartidor), null);
+  assert.equal(motivoRechazoTransicion('EN_PREPARACION', 'EN_CAMINO', conRepartidor), null);
+  assert.equal(motivoRechazoTransicion('EN_CAMINO', 'ENTREGADO', conRepartidor), null);
+});
+
+test('HU-033 CA-2 / AD16: no se salta ni se devuelve en el ciclo', () => {
+  assert.match(motivoRechazoTransicion('CONFIRMADO', 'ENTREGADO', conRepartidor), /solo avanza a «En preparación»/);
+  assert.match(motivoRechazoTransicion('EN_CAMINO', 'EN_PREPARACION', conRepartidor), /solo avanza a «Entregado»/);
+  assert.match(motivoRechazoTransicion('ENTREGADO', 'EN_PREPARACION', conRepartidor), /ya no cambia de estado/);
+  assert.match(motivoRechazoTransicion('CONFIRMADO', 'CONFIRMADO', conRepartidor), /ya está en estado «Confirmado»/);
+});
+
+test('HU-033 CA-3 y CA-4: solo se cancela desde Confirmado o En preparación', () => {
+  assert.equal(motivoRechazoTransicion('CONFIRMADO', 'CANCELADO', sinRepartidor), null);
+  assert.equal(motivoRechazoTransicion('EN_PREPARACION', 'CANCELADO', conRepartidor), null);
+  assert.match(motivoRechazoTransicion('EN_CAMINO', 'CANCELADO', conRepartidor), /ya salió a reparto/);
+  assert.match(motivoRechazoTransicion('ENTREGADO', 'CANCELADO', conRepartidor), /ya no cambia de estado/);
+  assert.match(motivoRechazoTransicion('CANCELADO', 'CONFIRMADO', conRepartidor), /ya no cambia de estado/);
+});
+
+test('HU-036 CA-4: En camino puede quedar No entregado, que se reprograma o se cancela', () => {
+  assert.equal(motivoRechazoTransicion('EN_CAMINO', 'NO_ENTREGADO', conRepartidor), null);
+  assert.equal(motivoRechazoTransicion('NO_ENTREGADO', 'EN_PREPARACION', conRepartidor), null);
+  assert.equal(motivoRechazoTransicion('NO_ENTREGADO', 'CANCELADO', conRepartidor), null);
+  assert.match(motivoRechazoTransicion('NO_ENTREGADO', 'ENTREGADO', conRepartidor), /solo avanza a «En preparación»/);
+  assert.match(motivoRechazoTransicion('EN_PREPARACION', 'NO_ENTREGADO', conRepartidor), /solo avanza a «En camino»/);
+});
+
+test('HU-033 CA-3 y HU-036 CA-4: cancelar o no entregar exige el motivo', () => {
+  const error = (cuerpo) => cambiarEstado.safeParse(cuerpo).error.issues[0];
+  assert.deepEqual(
+    [error({ estado: 'CANCELADO' }).path[0], error({ estado: 'CANCELADO' }).message],
+    ['motivo', 'Escribe el motivo.'],
+  );
+  assert.equal(error({ estado: 'NO_ENTREGADO', motivo: '   ' }).message, 'Escribe el motivo.');
+  assert.deepEqual(cambiarEstado.parse({ estado: 'CANCELADO', motivo: ' Sin flores ' }), { estado: 'CANCELADO', motivo: 'Sin flores' });
+  assert.deepEqual(cambiarEstado.parse({ estado: 'EN_CAMINO' }), { estado: 'EN_CAMINO', motivo: null });
+});
+
+test('AD15: no sale a reparto sin repartidor asignado', () => {
+  assert.match(motivoRechazoTransicion('EN_PREPARACION', 'EN_CAMINO', sinRepartidor), /Asigna un repartidor/);
+});
+
+test('el cuerpo del cambio de estado exige un estado del ciclo', () => {
+  assert.equal(cambiarEstado.safeParse({ estado: 'EN_CAMINO' }).success, true);
+  assert.deepEqual(cambiarEstado.safeParse({}).error.issues.map((i) => i.message), ['El estado es obligatorio.']);
+  assert.deepEqual(cambiarEstado.safeParse({ estado: 'PERDIDO' }).error.issues.map((i) => i.message), ['Estado no válido.']);
+});
 
 const ahora = { fecha: '2026-12-02', hora: '11:30:00' };
 const franja = (extra = {}) => ({ horaInicio: '14:00:00', cupoMaximo: 8, ocupados: 3, ...extra });
