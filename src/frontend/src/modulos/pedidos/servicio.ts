@@ -92,6 +92,11 @@ export const servicioPedidos = {
   /** `fecha` en formato YYYY-MM-DD, no anterior a hoy. */
   listarFranjas: (fecha: string) => api.get<Franja[]>('/franjas', { fecha }),
 
+  /** HU-029: pedidos de la cuenta con sesión. */
+  listarMios: () => api.get<Pedido[]>('/pedidos/mios'),
+  /** HU-030: uno propio; el de otra cuenta responde SIN_PERMISO. */
+  obtenerMio: (id: number) => api.get<DetallePedido>(`/pedidos/${id}`),
+
   listarAdmin: (filtros: FiltrosPedidos) => api.get<Pedido[]>('/admin/pedidos', { ...filtros }),
   obtenerAdmin: (id: number) => api.get<DetallePedido>(`/admin/pedidos/${id}`),
   cambiarEstadoAdmin: (id: number, estado: EstadoPedido) => api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado }),
