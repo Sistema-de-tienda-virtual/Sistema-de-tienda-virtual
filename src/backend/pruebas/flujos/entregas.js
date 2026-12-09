@@ -85,6 +85,25 @@ export default [
       assert.ok(!activas.cuerpo.some((e) => e.id === contexto.preparacion));
       assert.equal((await pedir('GET', '/repartidor/entregas?vista=todas', { token: contexto.repartidor })).estado, 400);
     }],
+    ['HU-036 CA-4 marca No entregado con motivo y queda en el historial', async ({ pedir, assert, pool, contexto }) => {
+      const sinMotivo = await marcar(pedir, contexto.repartidor, contexto.camino, 'NO_ENTREGADO');
+      assert.equal(sinMotivo.estado, 400);
+      assert.equal(sinMotivo.cuerpo.error.detalles[0].campo, 'motivo');
+      const r = await pedir('PUT', `/repartidor/entregas/${contexto.camino}/estado`, {
+        token: contexto.repartidor,
+        cuerpo: { estado: 'NO_ENTREGADO', motivo: 'Nadie atendió en la dirección' },
+      });
+      assert.equal(r.estado, 200, JSON.stringify(r.cuerpo));
+      assert.equal(r.cuerpo.estado, 'NO_ENTREGADO');
+      assert.equal(r.cuerpo.fechaHoraEntregaReal, null);
+      const historial = await pedir('GET', '/repartidor/entregas?vista=historial', { token: contexto.repartidor });
+      assert.ok(historial.cuerpo.some((e) => e.id === contexto.camino && e.estado === 'NO_ENTREGADO'));
+      const [[cambio]] = await pool.query(
+        'SELECT estado_anterior AS antes, motivo FROM historial_estado_pedido WHERE id_pedido = ? ORDER BY id_historial DESC LIMIT 1',
+        [contexto.camino],
+      );
+      assert.deepEqual(cambio, { antes: 'EN_CAMINO', motivo: 'Nadie atendió en la dirección' });
+    }],
     ['limpieza: borra los pedidos de prueba', async ({ pool }) => {
       const [filas] = await pool.query('SELECT id_pedido AS id FROM pedido WHERE nombre_comprador = ?', [sello]);
       const ids = filas.map((f) => f.id);
