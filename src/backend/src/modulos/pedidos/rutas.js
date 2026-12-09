@@ -23,6 +23,16 @@ router.get('/franjas', ...soloCliente, validar({ query: esquemas.consultaFranjas
   res.json(await servicio.listarFranjas(req.consulta.fecha));
 });
 
+// HU-029: historial de mis pedidos (R07 / C08). Va antes de /pedidos/:id.
+router.get('/pedidos/mios', ...soloCliente, async (req, res) => {
+  res.json(await servicio.listarMisPedidos(req.usuario.id));
+});
+
+// HU-030: detalle y estado de un pedido propio (R07 / C09).
+router.get('/pedidos/:id', ...soloCliente, validar({ params: idParam }), async (req, res) => {
+  res.json(await servicio.obtenerMiPedido(req.usuario.id, req.params.id));
+});
+
 // HU-032: todos los pedidos con filtros por estado, fecha de entrega y búsqueda (AD11).
 router.get('/admin/pedidos', ...soloAdmin, validar({ query: esquemas.filtrosPedidos }), async (req, res) => {
   res.json(await servicio.listarPedidos(req.consulta));

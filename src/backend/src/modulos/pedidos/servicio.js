@@ -158,3 +158,23 @@ export async function asignarRepartidor(id, { idRepartidor }) {
   });
   return obtenerPedido(id);
 }
+
+// ---------------------------------------------------------------------------
+// Pedidos del cliente: HU-029 y HU-030
+// ---------------------------------------------------------------------------
+
+/** R07 / C08 Mis pedidos: solo los de la cuenta (CA-3), del más reciente al más antiguo (CA-1). */
+export async function listarMisPedidos(idUsuario) {
+  const filas = await consultar(`${SELECT_PEDIDO} WHERE p.id_usuario = ? ORDER BY p.fecha_creacion DESC, p.id_pedido DESC`, [idUsuario]);
+  return filas.map(aPedido);
+}
+
+/**
+ * R07 / C09 Detalle de mi pedido con productos, entrega y estado (HU-030 CA-1 y CA-2).
+ * HU-030 CA-3: el pedido de otra cuenta responde 403 (acceso no autorizado).
+ */
+export async function obtenerMiPedido(idUsuario, id) {
+  const pedido = await obtenerPedido(id);
+  if (pedido.idCliente !== idUsuario) throw errores.sinPermiso('No tienes permiso para ver este pedido.');
+  return pedido;
+}
