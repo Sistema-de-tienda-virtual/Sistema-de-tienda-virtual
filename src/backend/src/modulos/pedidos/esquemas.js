@@ -64,3 +64,50 @@ export const filtrosPedidos = z.object({
   fecha: z.string().trim().refine(esFechaValida, 'La fecha no es válida.').optional(),
   busqueda: z.string().trim().max(100, 'La búsqueda admite máximo 100 caracteres.').optional(),
 });
+
+// ---------------------------------------------------------------------------
+// AD70 Configuración de entregas: zonas de cobertura y franjas (RN-23, RN-24)
+// ---------------------------------------------------------------------------
+
+const estadoConfiguracion = z.enum(['ACTIVA', 'INACTIVA'], {
+  errorMap: (_p, ctx) => ({ message: ctx.data === undefined ? 'El estado es obligatorio.' : 'Estado no válido.' }),
+});
+
+/** POST /api/admin/zonas. */
+export const crearZona = z.object({
+  nombre: z
+    .string({ required_error: 'El nombre es obligatorio.', invalid_type_error: 'El nombre es obligatorio.' })
+    .trim()
+    .min(1, 'El nombre es obligatorio.')
+    .max(80, 'El nombre admite máximo 80 caracteres.'),
+});
+
+/** PUT /api/admin/zonas/:id: renombrar y activar o desactivar. */
+export const editarZona = crearZona.extend({ estado: estadoConfiguracion });
+
+/** "8:00", "08:00" o "08:00:00" → "08:00:00". */
+const hora = z
+  .string({ required_error: 'La hora es obligatoria.', invalid_type_error: 'La hora no es válida.' })
+  .trim()
+  .regex(/^([01]?\d|2[0-3]):[0-5]\d(:00)?$/, 'Usa el formato HH:MM.')
+  .transform((v) => `${v.split(':').slice(0, 2).map((p) => p.padStart(2, '0')).join(':')}:00`);
+
+const camposFranja = {
+  horaInicio: hora,
+  horaFin: hora,
+  cupoMaximo: z.coerce
+    .number({ required_error: 'El cupo es obligatorio.', invalid_type_error: 'El cupo debe ser un número.' })
+    .int('El cupo debe ser un número entero.')
+    .min(1, 'El cupo debe ser al menos 1.')
+    .max(500, 'El cupo admite máximo 500 pedidos.'),
+};
+const finDespuesDeInicio = [
+  (f) => f.horaFin > f.horaInicio,
+  { path: ['horaFin'], message: 'La hora de fin debe ser posterior a la de inicio.' },
+];
+
+/** POST /api/admin/franjas. RN-24: cada franja tiene su cupo máximo. */
+export const crearFranja = z.object(camposFranja).refine(...finDespuesDeInicio);
+
+/** PUT /api/admin/franjas/:id. */
+export const editarFranja = z.object({ ...camposFranja, estado: estadoConfiguracion }).refine(...finDespuesDeInicio);
