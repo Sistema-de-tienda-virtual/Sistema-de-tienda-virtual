@@ -1,11 +1,10 @@
-import { Icono, Logo } from '../componentes';
+import { Logo } from '../componentes';
 
+/** Marca de la tienda: la misma flor y tipografía del panel y de las pantallas de acceso. */
 export function MarcaTienda() {
   return (
     <div className="tienda-marca">
-      <span className="tienda-marca__simbolo" aria-hidden="true">
-        <Icono nombre="flor" tamano={23} />
-      </span>
+      <img className="tienda-marca__simbolo" src="/favicon.svg" alt="" width={30} height={30} />
       <Logo />
     </div>
   );
