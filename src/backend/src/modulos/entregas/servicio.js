@@ -2,6 +2,7 @@ import { consultar, consultarUno, transaccion } from '../../config/db.js';
 import { errores } from '../../comun/errores.js';
 import { codigoPedido } from '../pedidos/formato.js';
 import { motivoRechazoTransicion } from '../pedidos/estados.js';
+import { registrarCambioEstado } from '../pedidos/servicio.js';
 
 /**
  * Lo que el repartidor necesita para entregar (HU-035 CA-1): destinatario, dirección,
@@ -20,8 +21,8 @@ const SELECT_ENTREGA = `
 const ESTADOS_VISTA = {
   // D02: lo que tiene pendiente por entregar.
   activas: ['EN_PREPARACION', 'EN_CAMINO'],
-  // D04: lo que ya entregó.
-  historial: ['ENTREGADO'],
+  // D04: lo que ya entregó o no pudo entregar (HU-036 CA-4).
+  historial: ['ENTREGADO', 'NO_ENTREGADO'],
 };
 
 function aEntrega({ direccion, barrio, ciudad, referencia, zona, ...resto }) {
@@ -66,22 +67,21 @@ export async function obtenerEntrega(idRepartidor, id) {
 }
 
 /**
- * HU-036: el repartidor marca En camino (CA-1) o Entregado (CA-2) solo en sus pedidos
+ * HU-036: el repartidor marca En camino (CA-1), Entregado (CA-2) o No entregado con motivo (CA-4) solo en sus pedidos
  * (CA-3, RN-26). Sigue el mismo ciclo que el administrador (RN-29) y al marcar Entregado
  * guarda la fecha y hora real (RN-27).
  */
-export async function cambiarEstado(idRepartidor, id, { estado }) {
+export async function cambiarEstado(idRepartidor, id, { estado, motivo }) {
   await transaccion(async (cx) => {
     const [filas] = await cx.execute('SELECT estado, id_repartidor FROM pedido WHERE id_pedido = ? FOR UPDATE', [id]);
     if (!filas.length || filas[0].id_repartidor !== idRepartidor) {
       throw errores.noEncontrado('La entrega no existe o no está asignada a ti.');
     }
-    const rechazo = motivoRechazoTransicion(filas[0].estado, estado, { tieneRepartidor: true });
+    const actual = filas[0].estado;
+    const rechazo = motivoRechazoTransicion(actual, estado, { tieneRepartidor: true });
     if (rechazo) throw errores.reglaNegocio(rechazo);
-    await cx.execute(
-      `UPDATE pedido SET estado = ?, fecha_hora_entrega_real = ${estado === 'ENTREGADO' ? 'NOW()' : 'NULL'} WHERE id_pedido = ?`,
-      [estado, id],
-    );
+    // Mismo registro que el administrador: estado, fecha real e historial con el motivo.
+    await registrarCambioEstado(cx, { idPedido: id, actual, nuevo: estado, motivo, idUsuario: idRepartidor });
   });
   return obtenerEntrega(idRepartidor, id);
 }
