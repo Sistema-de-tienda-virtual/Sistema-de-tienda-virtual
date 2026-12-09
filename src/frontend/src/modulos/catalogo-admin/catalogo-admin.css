@@ -1,0 +1,29 @@
+/* AD26 Categorías y ocasiones */
+.etiquetas-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+  gap: var(--espacio-5);
+  align-items: start;
+}
+.etiquetas-tarjeta {
+  padding: var(--espacio-5);
+  min-width: 0;
+}
+.etiquetas-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+}
+.etiquetas-cabecera h2 { margin: 0; font-size: var(--texto-xl); }
+.etiquetas-cabecera p { margin: var(--espacio-1) 0 0; }
+.etiquetas-tabla th,
+.etiquetas-tabla td { padding: var(--espacio-3) var(--espacio-2); vertical-align: middle; }
+.etiquetas-tabla tbody tr:hover { background: var(--color-fondo); }
+.etiquetas-nombre { width: 100%; font-weight: 500; color: var(--color-titulo); overflow-wrap: break-word; }
+.etiquetas-tabla .etiquetas-num { text-align: center; white-space: nowrap; }
+.etiquetas-tabla .etiquetas-acciones { text-align: right; white-space: nowrap; }
+.etiquetas-acciones .boton + .boton { margin-left: var(--espacio-2); }
+.etiquetas-formulario { display: block; }
+.etiquetas-formulario-acciones { display: flex; gap: var(--espacio-3); }

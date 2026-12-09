@@ -10,6 +10,11 @@ import { crearApp } from '../src/app.js';
 import { pool } from '../src/config/db.js';
 import { flujos } from './flujos/index.js';
 
+if (!process.env.DEMO_CONTRASENA) {
+  console.error('Falta DEMO_CONTRASENA en el .env: es la contraseña que puso npm run db:usuarios-demo.');
+  process.exit(1);
+}
+
 const servidor = crearApp().listen(0);
 const base = `http://localhost:${servidor.address().port}/api`;
 

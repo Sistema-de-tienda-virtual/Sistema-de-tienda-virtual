@@ -1,4 +1,4 @@
-const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: 'Aroma2026' } });
+const login = (pedir, correo) => pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: process.env.DEMO_CONTRASENA } });
 const sello = `Humo repartidor ${Date.now()}`;
 
 async function crearPedido(pool, idCliente, estado) {

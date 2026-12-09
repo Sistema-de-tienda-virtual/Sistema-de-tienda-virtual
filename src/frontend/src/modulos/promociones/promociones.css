@@ -1,0 +1,184 @@
+.promociones-tabla th,
+.promociones-tabla td {
+  overflow-wrap: anywhere;
+}
+.promociones-tabla tbody th {
+  text-transform: none;
+  color: var(--color-titulo);
+  font-size: var(--texto-md);
+}
+.promociones-tabla tbody tr:last-child th {
+  border-bottom: 0;
+}
+.promociones-tabla small {
+  display: block;
+  font-weight: normal;
+}
+.promociones-tabla .tabla-pie {
+  margin-bottom: 0;
+}
+.promociones-nota {
+  margin-top: var(--espacio-7);
+  border-radius: var(--radio-md);
+  background: var(--color-primario-suave);
+  padding: var(--espacio-4) var(--espacio-5);
+}
+.promociones-nota strong {
+  color: var(--color-primario-oscuro);
+  font-family: var(--fuente-titulos);
+}
+.promociones-nota p {
+  margin: var(--espacio-2) 0 0;
+}
+.promociones-estado {
+  display: inline-block;
+  border-radius: var(--radio-pill);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  padding: 0.25rem 0.65rem;
+}
+.promociones-estado-activa {
+  background: var(--color-exito-suave);
+  color: var(--color-exito);
+}
+.promociones-formulario {
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+.promociones-campos {
+  margin: 0;
+  min-width: 0;
+}
+.promociones-productos {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-5);
+  margin: 0 0 var(--espacio-5);
+  min-width: 0;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+}
+.promociones-productos legend {
+  font-weight: 700;
+}
+.promociones-productos label {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.promociones-fechas {
+  display: grid;
+  gap: var(--espacio-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.promociones-porcentaje {
+  max-width: calc(50% - var(--espacio-3));
+}
+.promociones-formulario input:not([type='checkbox']),
+.promociones-acciones .boton,
+.promociones-tabla .boton {
+  min-height: 44px;
+}
+.promociones-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-6);
+}
+.promociones-acciones .boton-primario {
+  width: min(100%, 22rem);
+}
+.promociones-conflicto {
+  max-width: 55rem;
+  margin: var(--espacio-5) auto 0;
+}
+.promociones-conflicto h2 {
+  overflow-wrap: anywhere;
+}
+.promociones-conflictos {
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.promociones-conflictos li + li {
+  margin-top: var(--espacio-3);
+}
+@media (max-width: 520px) {
+  .promociones-fechas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .promociones-porcentaje {
+    max-width: none;
+  }
+  .promociones-acciones .boton {
+    flex: 1 1 100%;
+  }
+}
+
+.promociones-tarjetas {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .promociones-tabla {
+    display: none;
+  }
+  .promociones-tarjetas {
+    display: block;
+  }
+  .promociones-tarjetas ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--espacio-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .promociones-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+    padding: var(--espacio-4);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .promociones-tarjeta h2 {
+    margin: 0;
+    font-size: var(--texto-xl);
+  }
+  .promociones-resaltados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2);
+  }
+  .promociones-resaltados strong {
+    border-radius: var(--radio-pill);
+    background: var(--color-primario-suave);
+    color: var(--color-primario-oscuro);
+    padding: 0.25rem 0.65rem;
+  }
+  .promociones-tarjeta dl {
+    display: grid;
+    gap: var(--espacio-2);
+    margin: 0;
+  }
+  .promociones-tarjeta dt {
+    font-weight: 700;
+    font-size: var(--texto-sm);
+    color: var(--color-texto-suave);
+  }
+  .promociones-tarjeta dd {
+    margin: 0;
+  }
+  .promociones-tarjeta .boton {
+    min-height: 44px;
+    margin-top: auto;
+  }
+  .promociones-nota {
+    margin-top: var(--espacio-4);
+    margin-bottom: var(--espacio-4);
+  }
+}
