@@ -205,7 +205,7 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
 
     async function checkout(sesion, trabajo) {
       const conexion = await pool.getConnection();
-      const idUsuario = String(sesion.usuario.id);
+      const idUsuario = Number(sesion.usuario.id);
       try {
         assert.equal(await adquirirBloqueoCarrito(conexion, idUsuario), true);
         await conexion.beginTransaction();
@@ -213,11 +213,11 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
           await trabajo(conexion, idUsuario);
         } catch (error) {
           await conexion.rollback();
-          assert.equal(await liberarBloqueoCarrito(conexion, idUsuario), true);
+          assert.equal(await liberarBloqueoCarrito(conexion, String(idUsuario)), true);
           throw error;
         }
         await conexion.commit();
-        assert.equal(await liberarBloqueoCarrito(conexion, idUsuario), true);
+        assert.equal(await liberarBloqueoCarrito(conexion, String(idUsuario)), true);
       } finally {
         conexion.destroy();
       }
@@ -227,6 +227,7 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
     const verificarLectura = (esperado) =>
       checkout(a, async (conexion, idUsuario) => {
         assert.deepEqual(await leerParaCheckout(conexion, idUsuario), esperado);
+        assert.deepEqual(await leerParaCheckout(conexion, String(idUsuario)), esperado);
       });
 
     await verificarLectura(carro);

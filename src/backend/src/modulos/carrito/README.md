@@ -64,9 +64,14 @@ pertenece a HU-014.
 
 Importar desde `src/backend/src/modulos/carrito/servicio.js`. Las cuatro funciones reciben
 `conexion` (una `PoolConnection` de MySQL con el esquema de la tienda seleccionado) e
-`idUsuario` (una cadena canónica positiva hasta el máximo de `BIGINT UNSIGNED`, derivada
-del cliente autenticado). Si el ID de sesión llega como número, comprobar que sea un entero
-seguro y que coincida con el `sub` firmado antes de convertirlo a cadena, igual que en carrito.
+`idUsuario` (el ID del cliente autenticado) como número entero positivo seguro
+(`Number.isSafeInteger`) o como cadena decimal canónica positiva hasta el máximo de
+`BIGINT UNSIGNED` (`18446744073709551615`). Para IDs superiores a
+`Number.MAX_SAFE_INTEGER`, usar una cadena para conservar la precisión. Las cuatro
+funciones normalizan el ID a la misma cadena decimal para las consultas y los bloqueos.
+Por ejemplo, `2` y `"2"` usan el mismo nombre de bloqueo. Un ID inválido produce
+`400 DATOS_INVALIDOS`. Si el ID proviene de la sesión autenticada, se conserva la
+comprobación de que coincida con el `sub` firmado, igual que en carrito.
 
 | Firma | Resultado |
 | --- | --- |

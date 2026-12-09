@@ -50,16 +50,19 @@ async function first(connection, sql, parameters) {
   return result;
 }
 
-function validateUserId(userId) {
-  if (!id.safeParse(userId).success) {
+function normalizeUserId(userId) {
+  const value = Number.isSafeInteger(userId) && userId > 0 ? String(userId) : userId;
+  const result = id.safeParse(value);
+  if (!result.success) {
     throw new ErrorApi(400, 'DATOS_INVALIDOS', 'El identificador del cliente no es válido.');
   }
+  return result.data;
 }
 
 export async function adquirirBloqueoCarrito(connection, userId) {
-  validateUserId(userId);
+  const normalizedId = normalizeUserId(userId);
   try {
-    const lock = await first(connection, `SELECT GET_LOCK(${lockName}, 3) AS status`, [userId]);
+    const lock = await first(connection, `SELECT GET_LOCK(${lockName}, 3) AS status`, [normalizedId]);
     if (lock?.status === 1) return true;
     if (lock?.status === 0) return false;
     throw new Error('Resultado de GET_LOCK incierto.');
@@ -69,9 +72,9 @@ export async function adquirirBloqueoCarrito(connection, userId) {
 }
 
 export async function liberarBloqueoCarrito(connection, userId) {
-  validateUserId(userId);
+  const normalizedId = normalizeUserId(userId);
   try {
-    const lock = await first(connection, `SELECT RELEASE_LOCK(${lockName}) AS status`, [userId]);
+    const lock = await first(connection, `SELECT RELEASE_LOCK(${lockName}) AS status`, [normalizedId]);
     return lock?.status === 1;
   } catch (error) {
     throw cartError(error);
@@ -79,9 +82,9 @@ export async function liberarBloqueoCarrito(connection, userId) {
 }
 
 export async function conOperacionesCarrito(connection, userId, callback) {
-  validateUserId(userId);
+  const normalizedId = normalizeUserId(userId);
   try {
-    return await callback(operations(connection, userId, () => new Date()));
+    return await callback(operations(connection, normalizedId, () => new Date()));
   } catch (error) {
     throw cartError(error);
   }
