@@ -26,6 +26,7 @@ import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.InventarioInc
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.InventarioNoEncontradoException;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.MotivoInvalidoException;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.MotivoEntradaInvalidoException;
+import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.UmbralStockInvalidoException;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.SolicitudPedidoInvalidaException;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.StockFueraDeRangoException;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService.StockInsuficienteException;
@@ -60,6 +61,7 @@ public class InventarioExceptionHandler {
             CantidadInvalidaException.class,
             MotivoInvalidoException.class,
             MotivoEntradaInvalidoException.class,
+            UmbralStockInvalidoException.class,
             FiltroInventarioInvalidoException.class,
             SolicitudPedidoInvalidaException.class
     })

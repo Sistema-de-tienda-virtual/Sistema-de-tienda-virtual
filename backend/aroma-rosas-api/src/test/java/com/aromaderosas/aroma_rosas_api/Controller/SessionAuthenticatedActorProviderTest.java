@@ -14,10 +14,11 @@ import com.aromaderosas.aroma_rosas_api.Servicio.AuthService.AuthenticatedUser;
 
 class SessionAuthenticatedActorProviderTest {
     @Test
-    void administratorCanReadAndWriteInventory() {
+    void administratorCanReadAndManageInventoryThreshold() {
         var actor = actorFor("ADMINISTRADOR");
         assertEquals(Set.of(InventarioController.PERMISO_LECTURA,
-                InventarioController.PERMISO_ENTRADA, InventarioController.PERMISO_MERMA), actor.permisos());
+                InventarioController.PERMISO_ENTRADA, InventarioController.PERMISO_MERMA,
+                InventarioController.PERMISO_UMBRAL), actor.permisos());
     }
 
     @Test
@@ -25,6 +26,7 @@ class SessionAuthenticatedActorProviderTest {
         var actor = actorFor("EMPLEADO");
         assertEquals(Set.of(InventarioController.PERMISO_LECTURA,
                 InventarioController.PERMISO_MERMA), actor.permisos());
+        assertTrue(!actor.permisos().contains(InventarioController.PERMISO_UMBRAL));
     }
 
     private static InventarioController.AuthenticatedActor actorFor(String role) {

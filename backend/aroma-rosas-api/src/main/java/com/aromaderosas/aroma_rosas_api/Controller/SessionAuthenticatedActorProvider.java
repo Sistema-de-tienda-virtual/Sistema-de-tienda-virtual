@@ -36,7 +36,8 @@ public class SessionAuthenticatedActorProvider implements InventarioController.A
         if ("ADMINISTRADOR".equals(role)) {
             return java.util.stream.Stream.of(InventarioController.PERMISO_LECTURA,
                     InventarioController.PERMISO_ENTRADA,
-                    InventarioController.PERMISO_MERMA);
+                    InventarioController.PERMISO_MERMA,
+                    InventarioController.PERMISO_UMBRAL);
         }
         if ("EMPLEADO".equals(role)) {
             return java.util.stream.Stream.of(InventarioController.PERMISO_LECTURA,

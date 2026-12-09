@@ -78,6 +78,17 @@ public class InventarioService {
                 .orElseThrow(() -> new InventarioNoEncontradoException(idProducto));
     }
 
+    @Transactional
+    public Inventario actualizarUmbralMinimo(Long idProducto, Integer umbralMinimo) {
+        validarIdentificador(idProducto, "idProducto");
+        if (umbralMinimo == null || umbralMinimo < 0) {
+            throw new UmbralStockInvalidoException();
+        }
+        Inventario inventario = bloquearInventario(idProducto);
+        inventario.setUmbralStockMinimo(umbralMinimo);
+        return inventario;
+    }
+
     @Transactional(readOnly = true)
     public Page<MovimientoInventario> consultarMovimientos(
             Long idProducto,
@@ -323,6 +334,12 @@ public class InventarioService {
     public static final class CantidadInvalidaException extends InventarioException {
         public CantidadInvalidaException() {
             super("La cantidad debe ser un entero positivo.");
+        }
+    }
+
+    public static final class UmbralStockInvalidoException extends InventarioException {
+        public UmbralStockInvalidoException() {
+            super("El umbral mínimo es obligatorio y debe ser un entero mayor o igual a cero.");
         }
     }
 

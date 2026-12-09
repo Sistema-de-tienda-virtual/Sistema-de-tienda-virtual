@@ -12,16 +12,19 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.aromaderosas.aroma_rosas_api.DTO.EntradaInventarioRequest;
+import com.aromaderosas.aroma_rosas_api.DTO.InventarioResponse;
 import com.aromaderosas.aroma_rosas_api.DTO.MermaInventarioRequest;
 import com.aromaderosas.aroma_rosas_api.DTO.MovimientoInventarioResponse;
 import com.aromaderosas.aroma_rosas_api.DTO.PaginaResponse;
 import com.aromaderosas.aroma_rosas_api.DTO.ProductoInventarioResponse;
+import com.aromaderosas.aroma_rosas_api.DTO.UmbralInventarioRequest;
 import com.aromaderosas.aroma_rosas_api.Moldes.MovimientoInventario;
 import com.aromaderosas.aroma_rosas_api.Moldes.MovimientoInventario.TipoMovimiento;
 import com.aromaderosas.aroma_rosas_api.Servicio.InventarioService;
@@ -41,6 +44,7 @@ public class InventarioController {
     public static final String PERMISO_LECTURA = "inventario:lectura";
     public static final String PERMISO_ENTRADA = "inventario:entrada";
     public static final String PERMISO_MERMA = "inventario:merma";
+    public static final String PERMISO_UMBRAL = "inventario:umbral";
 
     private final InventarioService inventarioService;
     private final ObjectProvider<AuthenticatedActorProvider> actorProvider;
@@ -71,6 +75,16 @@ public class InventarioController {
             @PathVariable @Positive Long idProducto) {
         obtenerActorConPermiso(PERMISO_LECTURA);
         return inventarioService.consultarProductoInventario(idProducto);
+    }
+
+    @PutMapping("/{idProducto}/umbral")
+    public InventarioResponse actualizarUmbralMinimo(
+            @PathVariable @Positive Long idProducto,
+            @Valid @RequestBody UmbralInventarioRequest request) {
+        obtenerActorConPermiso(PERMISO_UMBRAL);
+        var inventario = inventarioService.actualizarUmbralMinimo(idProducto, request.umbralStockMinimo());
+        return new InventarioResponse(inventario.getIdProducto(), inventario.getStockActual(),
+                inventario.getUmbralStockMinimo());
     }
 
     @GetMapping("/{idProducto}/movimientos")

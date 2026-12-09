@@ -81,6 +81,37 @@ class InventarioServiceSnapshotTest {
     }
 
     @Test
+    void updatesThresholdOnLockedInventoryWithoutChangingStock() {
+        var inventoryRepository = mock(InventarioRepository.class);
+        var movementRepository = mock(MovimientoInventarioRepository.class);
+        var productRepository = mock(ProductoInventarioRepository.class);
+        Inventario inventory = new Inventario(PRODUCT_ID, 6, null);
+        when(inventoryRepository.findByIdProductoForUpdate(PRODUCT_ID)).thenReturn(Optional.of(inventory));
+        var service = new InventarioService(inventoryRepository, movementRepository, productRepository);
+
+        Inventario updated = service.actualizarUmbralMinimo(PRODUCT_ID, 4);
+
+        assertEquals(6, updated.getStockActual());
+        assertEquals(4, updated.getUmbralStockMinimo());
+        verifyNoInteractions(movementRepository);
+    }
+
+    @Test
+    void rejectsNullOrNegativeThresholdBeforeLoadingInventory() {
+        var inventoryRepository = mock(InventarioRepository.class);
+        var service = new InventarioService(inventoryRepository,
+                mock(MovimientoInventarioRepository.class), mock(ProductoInventarioRepository.class));
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                InventarioService.UmbralStockInvalidoException.class,
+                () -> service.actualizarUmbralMinimo(PRODUCT_ID, null));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                InventarioService.UmbralStockInvalidoException.class,
+                () -> service.actualizarUmbralMinimo(PRODUCT_ID, -1));
+        verifyNoInteractions(inventoryRepository);
+    }
+
+    @Test
     void orderDeductionLocksInAscendingOrderAndCollectsEveryShortage() {
         var inventoryRepository = mock(InventarioRepository.class);
         var movementRepository = mock(MovimientoInventarioRepository.class);

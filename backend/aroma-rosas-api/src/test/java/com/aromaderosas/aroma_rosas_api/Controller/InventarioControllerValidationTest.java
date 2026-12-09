@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -66,7 +67,7 @@ class InventarioControllerValidationTest {
         actorProvider.actor = Optional.of(new AuthenticatedActor(
                 USER_ID,
                 Set.of(InventarioController.PERMISO_LECTURA, InventarioController.PERMISO_ENTRADA,
-                        InventarioController.PERMISO_MERMA)));
+                        InventarioController.PERMISO_MERMA, InventarioController.PERMISO_UMBRAL)));
     }
 
     @Test
@@ -248,6 +249,35 @@ class InventarioControllerValidationTest {
                 .andExpect(jsonPath("$.motivo").value("Compra proveedor"));
 
         verify(inventarioService).registrarEntradaConSaldo(PRODUCT_ID, USER_ID, 3, "Compra proveedor");
+    }
+
+    @Test
+    void thresholdUpdateRequiresAdminPermissionAndNonNegativeValue() throws Exception {
+        when(inventarioService.actualizarUmbralMinimo(PRODUCT_ID, 0))
+                .thenReturn(new Inventario(PRODUCT_ID, 7, 0));
+
+        mockMvc.perform(put("/api/inventario/{idProducto}/umbral", PRODUCT_ID)
+                        .contentType("application/json").content("{\"umbralStockMinimo\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.idProducto").value(PRODUCT_ID))
+                .andExpect(jsonPath("$.stockActual").value(7))
+                .andExpect(jsonPath("$.umbralStockMinimo").value(0));
+
+        actorProvider.actor = Optional.of(new AuthenticatedActor(USER_ID, Set.of(InventarioController.PERMISO_LECTURA)));
+        mockMvc.perform(put("/api/inventario/{idProducto}/umbral", PRODUCT_ID)
+                        .contentType("application/json").content("{\"umbralStockMinimo\":3}"))
+                .andExpect(status().isForbidden());
+
+        actorProvider.actor = Optional.of(new AuthenticatedActor(USER_ID, Set.of(InventarioController.PERMISO_UMBRAL)));
+        mockMvc.perform(put("/api/inventario/{idProducto}/umbral", PRODUCT_ID)
+                        .contentType("application/json").content("{\"umbralStockMinimo\":-1}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(put("/api/inventario/{idProducto}/umbral", PRODUCT_ID)
+                        .contentType("application/json").content("{\"umbralStockMinimo\":null}"))
+                .andExpect(status().isBadRequest());
+
+        verify(inventarioService).actualizarUmbralMinimo(PRODUCT_ID, 0);
+        verify(inventarioService, never()).actualizarUmbralMinimo(PRODUCT_ID, -1);
     }
 
     @TestConfiguration(proxyBeanMethods = false)
