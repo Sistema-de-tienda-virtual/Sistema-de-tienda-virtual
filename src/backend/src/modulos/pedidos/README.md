@@ -40,6 +40,23 @@ Exigen sesión con rol ADMINISTRADOR.
 | --- | --- | --- |
 | `GET /api/admin/pedidos?estado=&fecha=&busqueda=` | AD11 | Todos los pedidos, del más reciente al más antiguo (HU-032). `estado` es uno del ciclo, `fecha` es la de entrega (admite fechas pasadas) y `busqueda` acepta el código (`AR-1052`, `#1052`, `1052`) o parte del nombre del cliente o del destinatario |
 | `GET /api/admin/pedidos/:id` | AD12 | El mismo pedido con `items: [{ idProducto, nombre, cantidad, precioUnitario, subtotal }]`; 404 si no existe |
+| `PUT /api/admin/pedidos/:id/estado` | AD13, AD16–AD18 | `{ estado }`: cambia el estado según el ciclo y devuelve el detalle actualizado (HU-033) |
+
+Reglas del cambio de estado (`estados.js`, RN-29):
+
+- Solo avanza un paso: Confirmado → En preparación → En camino → Entregado. Saltos y retrocesos
+  responden 422 `REGLA_NEGOCIO` con el motivo (AD16).
+- Se cancela solo desde Confirmado o En preparación (HU-033 CA-3, AD17); Entregado y Cancelado son finales (CA-4).
+- No pasa a En camino sin repartidor asignado (AD15).
+- Al marcar Entregado guarda `fecha_hora_entrega_real` (RF-036, `ck_pedido_entrega_real`).
+- El pedido se bloquea con `SELECT ... FOR UPDATE` dentro de `transaccion()`.
+
+Pendiente de otros módulos o de la base de datos:
+
+- Al cancelar no se devuelve el stock (RN-23): lo hará la función interna de `inventario` que se
+  acuerde en el contrato del checkout.
+- El motivo de cancelación y la fecha de cada cambio de estado (HU-033 CA-1 y CA-3) no tienen columna;
+  se propondrán en un script `05-...sql` aparte.
 
 Cada pedido trae `codigo` (`AR-0001`), `cliente` y `correoCliente` (la cuenta), `comprador` y
 `destinatario` (RN-G2), `fechaEntrega`, `horaInicio`, `horaFin`, `repartidor` (o `null`), `total`,
@@ -53,7 +70,6 @@ Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
 - `POST /api/pedidos`
 - `GET /api/pedidos/mios`
 - `GET /api/pedidos/:id`
-- `PUT /api/admin/pedidos/:id/estado`
 - `PUT /api/admin/pedidos/:id/repartidor`
 
 ## A tener en cuenta
