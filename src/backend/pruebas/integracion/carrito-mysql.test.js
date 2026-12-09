@@ -7,6 +7,12 @@ import { config } from '../../src/config/env.js';
 import { consultar, consultarUno, pool } from '../../src/config/db.js';
 import { commercialDate } from '../../src/modulos/carrito/commercial-date.js';
 import { createCartRepository } from '../../src/modulos/carrito/repositorio.js';
+import {
+  adquirirBloqueoCarrito,
+  leerParaCheckout,
+  liberarBloqueoCarrito,
+  vaciar,
+} from '../../src/modulos/carrito/servicio.js';
 import { verificarInstanciaCarrito } from './instancia-carrito.js';
 
 test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', async () => {
@@ -197,10 +203,71 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
     );
     assert.equal(bloqueo.libre, 1);
 
+    async function checkout(sesion, trabajo) {
+      const conexion = await pool.getConnection();
+      const idUsuario = String(sesion.usuario.id);
+      try {
+        assert.equal(await adquirirBloqueoCarrito(conexion, idUsuario), true);
+        await conexion.beginTransaction();
+        try {
+          await trabajo(conexion, idUsuario);
+        } catch (error) {
+          await conexion.rollback();
+          assert.equal(await liberarBloqueoCarrito(conexion, idUsuario), true);
+          throw error;
+        }
+        await conexion.commit();
+        assert.equal(await liberarBloqueoCarrito(conexion, idUsuario), true);
+      } finally {
+        conexion.destroy();
+      }
+    }
+
+    const leer = (sesion) => checkout(sesion, leerParaCheckout);
+    const verificarLectura = (esperado) =>
+      checkout(a, async (conexion, idUsuario) => {
+        assert.deepEqual(await leerParaCheckout(conexion, idUsuario), esperado);
+      });
+
+    await verificarLectura(carro);
+    await assert.rejects(leer(admin), { codigo: 'CARRITO_VACIO' });
+    await consultar('UPDATE inventario SET stock_actual = 1 WHERE id_producto = ?', [producto]);
+    await assert.rejects(leer(a), { codigo: 'STOCK_INSUFICIENTE' });
+    await consultar('UPDATE inventario SET stock_actual = 4 WHERE id_producto = ?', [producto]);
+    await consultar(
+      'UPDATE promocion SET porcentaje_descuento = 60 WHERE id_promocion = ?',
+      [promociones[2]],
+    );
+    await consultar("UPDATE producto SET precio = '0.10' WHERE id_producto = ?", [producto]);
+    await checkout(a, async (conexion, idUsuario) => {
+      const { items } = await leerParaCheckout(conexion, idUsuario);
+      assert.equal(items[0].promocion.id, String(promociones[2]));
+      assert.equal(items[0].precioUnitarioVigente, '0.04');
+    });
+    const carroB = await pedir('/carrito', 200, b);
+    await assert.rejects(
+      checkout(a, async (conexion, idUsuario) => {
+        await vaciar(conexion, idUsuario);
+        await assert.rejects(leerParaCheckout(conexion, idUsuario), { codigo: 'CARRITO_VACIO' });
+        const ocupada = await pedir(ruta, 409, { ...a, method: 'PUT', body: { cantidad: 1 } });
+        assert.equal(ocupada.error.codigo, 'CARRITO_OCUPADO');
+        throw new Error('revertir checkout');
+      }),
+      { message: 'revertir checkout' },
+    );
+    assert.equal((await pedir('/carrito', 200, a)).items[0].cantidad, carro.items[0].cantidad);
+    await pedir(ruta, 200, { ...a, method: 'PUT', body: { cantidad: 2 } });
+    await checkout(a, vaciar);
+    await assert.rejects(leer(a), { codigo: 'CARRITO_VACIO' });
+    assert.deepEqual(await pedir('/carrito', 200, b), carroB);
+    await agregar(a, 2);
+    const rutaNueva = '/carrito/items/' + (await pedir('/carrito', 200, a)).items[0].id;
+
     await consultar(
       "UPDATE producto SET precio='9999999999.99', estado='INACTIVO' WHERE id_producto=?",
       [producto],
     );
+    await assert.rejects(leer(a), { codigo: 'NO_ENCONTRADO' });
     await agregar(a, 1, 404);
     const inactivo = await pedir('/carrito', 200, a);
     assert.equal(inactivo.items[0].precioUnitario, '9999999999.99');
@@ -215,7 +282,7 @@ test('carrito real: JWT, aislamiento, persistencia, transacciones y totales', as
     assert.deepEqual(await pedir('/carrito', 200, nueva), inactivo);
     assert.deepEqual(
       (
-        await pedir(ruta, 200, {
+        await pedir(rutaNueva, 200, {
           ...nueva,
           method: 'PUT',
           body: { cantidad: 0 },
