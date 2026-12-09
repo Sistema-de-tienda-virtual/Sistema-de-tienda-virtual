@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Cargando, ErrorCarga, Vacio } from '../../componentes';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import { formatoFecha } from '../../utilidades/formato';
+import { EstadoPedidoEtiqueta } from '../pedidos/estado-pedido';
 import { useCarga } from '../../utilidades/use-carga';
 import { servicioEntregas, textoDireccion } from './servicio';
 
@@ -10,7 +11,7 @@ export default function HistorialEntregas() {
   const { datos, cargando, error, recargar } = useCarga(() => servicioEntregas.listar('historial'), []);
 
   return (
-    <PaginaPanel migas="Historial" titulo="Historial de entregas" descripcion="Pedidos que ya entregaste." referencia="RF-035 · RN-27">
+    <PaginaPanel migas="Historial" titulo="Historial de entregas" descripcion="Pedidos que entregaste o que no se pudieron entregar." referencia="RF-035 · RN-27">
       <section className="tarjeta">
         {cargando ? (
           <Cargando />
@@ -27,6 +28,7 @@ export default function HistorialEntregas() {
                     <th>Pedido</th>
                     <th>Destinatario</th>
                     <th>Dirección</th>
+                    <th>Resultado</th>
                     <th>Entregado el</th>
                     <th>Acción</th>
                   </tr>
@@ -37,6 +39,7 @@ export default function HistorialEntregas() {
                       <td><strong>{e.codigo}</strong></td>
                       <td>{e.destinatario}</td>
                       <td>{textoDireccion(e)}</td>
+                      <td><EstadoPedidoEtiqueta estado={e.estado} /></td>
                       <td>
                         {e.fechaHoraEntregaReal ? `${formatoFecha(e.fechaHoraEntregaReal)} ${e.fechaHoraEntregaReal.slice(11, 16)}` : '—'}
                       </td>

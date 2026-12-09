@@ -21,12 +21,12 @@ export interface DetalleEntrega extends Entrega {
 }
 
 export const servicioEntregas = {
-  /** D02: En preparación y En camino. D04: Entregadas. */
+  /** D02: En preparación y En camino. D04: Entregadas y No entregadas. */
   listar: (vista: 'activas' | 'historial') => api.get<Entrega[]>('/repartidor/entregas', { vista }),
   obtener: (id: number) => api.get<DetalleEntrega>(`/repartidor/entregas/${id}`),
-  /** HU-036: solo En camino o Entregado. */
-  cambiarEstado: (id: number, estado: 'EN_CAMINO' | 'ENTREGADO') =>
-    api.put<DetalleEntrega>(`/repartidor/entregas/${id}/estado`, { estado }),
+  /** HU-036: En camino, Entregado o No entregado (este último con motivo, CA-4). */
+  cambiarEstado: (id: number, estado: 'EN_CAMINO' | 'ENTREGADO' | 'NO_ENTREGADO', motivo?: string) =>
+    api.put<DetalleEntrega>(`/repartidor/entregas/${id}/estado`, { estado, motivo }),
 };
 
 /** "Carrera 5 # 10-20, Altico" */

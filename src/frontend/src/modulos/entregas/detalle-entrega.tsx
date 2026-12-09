@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Alerta, Cargando, Confirmacion, ErrorCarga } from '../../componentes';
+import { Alerta, CampoTexto, Cargando, Confirmacion, ErrorCarga } from '../../componentes';
 import { ErrorApi } from '../../api/cliente';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import { formatoFecha } from '../../utilidades/formato';
@@ -20,31 +20,54 @@ function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-/** D03 Detalle de la entrega. HU-035 y HU-036: marcar En camino o Entregado. */
+type Destino = 'EN_CAMINO' | 'ENTREGADO' | 'NO_ENTREGADO';
+
+const TEXTOS: Record<Destino, { titulo: string; aviso: string }> = {
+  EN_CAMINO: { titulo: '¿Sales a entregar este pedido?', aviso: 'Marcaste el pedido «En camino». El cliente ya lo puede ver.' },
+  ENTREGADO: { titulo: '¿Confirmas que entregaste el pedido?', aviso: 'Entrega registrada. ¡Buen trabajo!' },
+  NO_ENTREGADO: { titulo: '¿No pudiste entregar el pedido?', aviso: 'Quedó registrado que no se pudo entregar. El administrador decidirá si se reprograma.' },
+};
+
+/** D03 Detalle de la entrega. HU-035 y HU-036: marcar En camino, Entregado o No entregado con motivo (CA-4). */
 export default function DetalleEntrega() {
   const id = Number(useParams().id);
   const { datos: entrega, cargando, error, recargar, setDatos } = useCarga(() => servicioEntregas.obtener(id), [id]);
-  const [confirmar, setConfirmar] = useState(false);
+  const [destino, setDestino] = useState<Destino | null>(null);
+  const [motivo, setMotivo] = useState('');
+  const [errorMotivo, setErrorMotivo] = useState<string>();
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string>();
   const [falla, setFalla] = useState<string>();
 
-  const siguiente = entrega?.estado === 'EN_PREPARACION' ? 'EN_CAMINO' : entrega?.estado === 'EN_CAMINO' ? 'ENTREGADO' : null;
+  const siguiente: Destino | null = entrega?.estado === 'EN_PREPARACION' ? 'EN_CAMINO' : entrega?.estado === 'EN_CAMINO' ? 'ENTREGADO' : null;
+
+  function abrir(estado: Destino) {
+    setDestino(estado);
+    setMotivo('');
+    setErrorMotivo(undefined);
+  }
 
   async function cambiar() {
-    if (!siguiente) return;
+    if (!destino) return;
+    const conMotivo = destino === 'NO_ENTREGADO';
+    if (conMotivo && !motivo.trim()) return setErrorMotivo('Escribe el motivo.');
     setOcupado(true);
     setFalla(undefined);
     setAviso(undefined);
     try {
-      const actualizada = await servicioEntregas.cambiarEstado(id, siguiente);
+      const actualizada = await servicioEntregas.cambiarEstado(id, destino, conMotivo ? motivo : undefined);
       setDatos(actualizada);
-      setAviso(siguiente === 'ENTREGADO' ? 'Entrega registrada. ¡Buen trabajo!' : 'Marcaste el pedido «En camino». El cliente ya lo puede ver.');
+      setAviso(TEXTOS[destino].aviso);
+      setDestino(null);
     } catch (err) {
-      setFalla(err instanceof ErrorApi ? err.message : 'No fue posible actualizar la entrega.');
+      if (err instanceof ErrorApi && err.porCampo().motivo) {
+        setErrorMotivo(err.porCampo().motivo);
+      } else {
+        setFalla(err instanceof ErrorApi ? err.message : 'No fue posible actualizar la entrega.');
+        setDestino(null);
+      }
     } finally {
       setOcupado(false);
-      setConfirmar(false);
     }
   }
 
@@ -95,9 +118,16 @@ export default function DetalleEntrega() {
               </dl>
               <hr className="acceso-separador" />
               {siguiente ? (
-                <button type="button" className="boton boton-primario" disabled={ocupado} onClick={() => setConfirmar(true)}>
-                  Marcar «{NOMBRE_ESTADO_PEDIDO[siguiente]}»
-                </button>
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <button type="button" className="boton boton-primario" disabled={ocupado} onClick={() => abrir(siguiente)}>
+                    Marcar «{NOMBRE_ESTADO_PEDIDO[siguiente]}»
+                  </button>
+                  {entrega.estado === 'EN_CAMINO' && (
+                    <button type="button" className="boton boton-contorno" disabled={ocupado} onClick={() => abrir('NO_ENTREGADO')}>
+                      No se pudo entregar
+                    </button>
+                  )}
+                </div>
               ) : (
                 <p className="texto-suave texto-pequeno">Esta entrega ya está cerrada.</p>
               )}
@@ -118,18 +148,32 @@ export default function DetalleEntrega() {
           </p>
 
           <Confirmacion
-            abierto={confirmar}
-            titulo={siguiente === 'ENTREGADO' ? '¿Confirmas que entregaste el pedido?' : '¿Sales a entregar este pedido?'}
-            textoConfirmar={siguiente ? `Marcar «${NOMBRE_ESTADO_PEDIDO[siguiente]}»` : 'Confirmar'}
+            abierto={destino !== null}
+            titulo={destino ? TEXTOS[destino].titulo : ''}
+            textoConfirmar={destino ? `Marcar «${NOMBRE_ESTADO_PEDIDO[destino]}»` : 'Confirmar'}
+            peligro={destino === 'NO_ENTREGADO'}
             ocupado={ocupado}
             alConfirmar={cambiar}
-            alCancelar={() => setConfirmar(false)}
+            alCancelar={() => setDestino(null)}
           >
             <p className="texto-suave">
-              {siguiente === 'ENTREGADO'
+              {destino === 'ENTREGADO'
                 ? `Se registrará la hora de entrega a ${entrega.destinatario} y el pedido quedará cerrado.`
-                : 'El cliente y el administrador verán que el pedido va en camino.'}
+                : destino === 'NO_ENTREGADO'
+                  ? 'Cuenta por qué no se pudo entregar: el administrador lo verá para reprogramar o cancelar.'
+                  : 'El cliente y el administrador verán que el pedido va en camino.'}
             </p>
+            {destino === 'NO_ENTREGADO' && (
+              <CampoTexto
+                etiqueta="Motivo"
+                value={motivo}
+                maxLength={255}
+                rows={3}
+                onChange={(e) => setMotivo(e.target.value)}
+                error={errorMotivo}
+                autoFocus
+              />
+            )}
           </Confirmacion>
         </>
       )}
