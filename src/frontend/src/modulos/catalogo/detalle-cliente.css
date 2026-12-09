@@ -4,14 +4,11 @@
 }
 
 .detalle-c03 {
-  --color-titulo: #513442;
-  --color-primario: #af3e69;
-  --color-primario-oscuro: #9e2352;
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
   padding-block: 24px 48px;
   gap: 18px;
-  color: #513442;
+  color: var(--color-titulo);
 }
 
 .detalle-c03 .catalogo-ruta {
@@ -19,7 +16,7 @@
   flex-wrap: wrap;
   min-height: 24px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--texto-sm);
   overflow-wrap: anywhere;
 }
 
@@ -34,9 +31,9 @@
 
 .detalle-c03__gallery .product-image {
   aspect-ratio: 1.12;
-  border: 1px solid #ead4de;
+  border: 1px solid var(--color-primario-borde);
   border-radius: 20px;
-  box-shadow: 0 3px 12px rgba(81, 52, 66, 0.08);
+  box-shadow: 0 3px 12px rgba(74, 39, 52, 0.08);
 }
 
 .detalle-c03 .product-info h1 {
@@ -47,7 +44,7 @@
 
 .detalle-c03 .detail-price {
   margin: 0;
-  color: #a73561;
+  color: var(--color-primario-oscuro);
   font-size: clamp(24px, 3vw, 36px);
 }
 
@@ -62,7 +59,7 @@
 
 .detalle-c03 .occasion-section h2 {
   margin: 0;
-  font: 700 14px/1.4 var(--fuente-texto);
+  font: 700 var(--texto-sm)/1.4 var(--fuente-texto);
 }
 
 .detalle-c03 .occasion-section ul {
@@ -103,9 +100,9 @@
 .detalle-c03 .agregar-cantidad input {
   height: 44px;
   padding-inline: 2px;
-  border: 1px solid #986b84;
+  border: 1px solid var(--color-texto-suave);
   border-radius: 0;
-  font-size: 16px;
+  font-size: var(--texto-md);
   text-align: center;
   appearance: textfield;
 }
@@ -117,9 +114,9 @@
 .detalle-c03 .agregar-paso {
   min-width: 44px;
   padding: 0;
-  border: 1px solid #986b84;
+  border: 1px solid var(--color-texto-suave);
   background: #fff;
-  color: #9e2352;
+  color: var(--color-primario-oscuro);
 }
 
 .detalle-c03 .agregar-paso:first-child {
@@ -138,9 +135,9 @@
 }
 
 .detalle-c03 .agregar-principal:disabled {
-  border-color: #d9c4cc;
-  background: #f4eff1;
-  color: #6d5863;
+  border-color: var(--color-borde-fuerte);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
   opacity: 1;
 }
 
@@ -149,13 +146,13 @@
   justify-self: start;
   align-items: center;
   min-height: 44px;
-  color: #9e2352;
+  color: var(--color-primario-oscuro);
 }
 
 .detalle-c03__processing {
   margin: 5px 0 0;
-  color: #6d5863;
-  font-size: 14px;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
 }
 
 @media (max-width: 720px) {

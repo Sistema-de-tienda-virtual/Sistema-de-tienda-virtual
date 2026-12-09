@@ -4,12 +4,13 @@ import { ErrorApi } from '../../api/cliente';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import { useCarga } from '../../utilidades/use-carga';
 import { servicioCatalogoAdmin, type Etiqueta, type TipoEtiqueta } from './servicio';
+import './catalogo-admin.css';
 
 /** AD26 Categorías y ocasiones, AD27 Formulario y AD28 Nombre duplicado. HU-012 (RN-17). */
 export default function CategoriasOcasiones() {
   return (
     <PaginaPanel migas="Categorías y ocasiones" titulo="Categorías y ocasiones" descripcion="Organiza el catálogo para que los clientes encuentren lo que buscan." referencia="RF-012 · RN-17">
-      <div style={{ display: 'grid', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', alignItems: 'start' }}>
+      <div className="etiquetas-rejilla">
         <ListaEtiquetas tipo="categorias" singular="categoría" titulo="Categorías" />
         <ListaEtiquetas tipo="ocasiones" singular="ocasión" titulo="Ocasiones" />
       </div>
@@ -43,9 +44,16 @@ function ListaEtiquetas({ tipo, singular, titulo }: { tipo: TipoEtiqueta; singul
   }
 
   return (
-    <section className="tarjeta">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-        <h2 style={{ margin: 0 }}>{titulo}</h2>
+    <section className="tarjeta etiquetas-tarjeta">
+      <div className="etiquetas-cabecera">
+        <div>
+          <h2>{titulo}</h2>
+          {datos && (
+            <p className="texto-suave texto-pequeno">
+              {datos.length} en total · {datos.filter((d) => d.estado === 'ACTIVA').length} activas
+            </p>
+          )}
+        </div>
         {editando === null && (
           <button type="button" className="boton boton-primario boton-pequeno" onClick={() => { setEditando('nueva'); setAviso(undefined); }}>
             + Nueva {singular}
@@ -75,25 +83,25 @@ function ListaEtiquetas({ tipo, singular, titulo }: { tipo: TipoEtiqueta; singul
       ) : !datos?.length ? (
         <Vacio titulo={`Aún no hay ${titulo.toLowerCase()}`} />
       ) : (
-        <table className="tabla">
+        <div className="tabla-contenedor">
+        <table className="tabla etiquetas-tabla">
           <thead>
             <tr>
               <th>Nombre</th>
-              <th>Productos</th>
+              <th className="etiquetas-num">Productos</th>
               <th>Estado</th>
-              <th>Acción</th>
+              <th className="etiquetas-acciones">Acción</th>
             </tr>
           </thead>
           <tbody>
             {datos.map((e) => (
               <tr key={e.id}>
-                <td>{e.nombre}</td>
-                <td>{e.productos}</td>
+                <td className="etiquetas-nombre">{e.nombre}</td>
+                <td className="etiquetas-num">{e.productos}</td>
                 <td><EtiquetaEstado estado={e.estado} /></td>
-                <td style={{ whiteSpace: 'nowrap' }}>
-                  <button type="button" className="boton boton-enlace" onClick={() => { setEditando(e); setAviso(undefined); }}>Editar</button>
-                  {' · '}
-                  <button type="button" className="boton boton-enlace" onClick={() => setCambio(e)}>
+                <td className="etiquetas-acciones">
+                  <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => { setEditando(e); setAviso(undefined); }} aria-label={'Editar ' + e.nombre}>Editar</button>
+                  <button type="button" className="boton boton-contorno boton-pequeno" onClick={() => setCambio(e)} aria-label={(e.estado === 'ACTIVA' ? 'Desactivar ' : 'Activar ') + e.nombre}>
                     {e.estado === 'ACTIVA' ? 'Desactivar' : 'Activar'}
                   </button>
                 </td>
@@ -101,6 +109,7 @@ function ListaEtiquetas({ tipo, singular, titulo }: { tipo: TipoEtiqueta; singul
             ))}
           </tbody>
         </table>
+        </div>
       )}
       <Confirmacion
         abierto={cambio !== null}
@@ -147,7 +156,7 @@ function FormularioEtiqueta({ tipo, singular, etiqueta, alTerminar }: {
   }
 
   return (
-    <form onSubmit={guardar} noValidate className="alerta alerta-info" style={{ display: 'block' }}>
+    <form onSubmit={guardar} noValidate className="alerta alerta-info etiquetas-formulario">
       <Campo
         etiqueta={etiqueta ? `Editar ${singular}` : `Nueva ${singular}`}
         value={nombre}
@@ -156,7 +165,7 @@ function FormularioEtiqueta({ tipo, singular, etiqueta, alTerminar }: {
         error={error}
         autoFocus
       />
-      <div style={{ display: 'flex', gap: '0.75rem' }}>
+      <div className="etiquetas-formulario-acciones">
         <button type="button" className="boton boton-secundario boton-pequeno" onClick={() => alTerminar()}>Cancelar</button>
         <button type="submit" className="boton boton-primario boton-pequeno" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>
       </div>
