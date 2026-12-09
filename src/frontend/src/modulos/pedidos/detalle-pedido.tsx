@@ -4,6 +4,7 @@ import { Cargando, ErrorCarga } from '../../componentes';
 import { PaginaPanel } from '../../layouts/layout-panel';
 import { formatoFecha, formatoPesos } from '../../utilidades/formato';
 import { useCarga } from '../../utilidades/use-carga';
+import { CambioEstado } from './cambio-estado';
 import { EstadoPedidoEtiqueta } from './estado-pedido';
 import { servicioPedidos, textoFranja } from './servicio';
 
@@ -18,10 +19,10 @@ function Dato({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-/** AD12 Detalle del pedido. HU-032. Los cambios de estado y de repartidor llegan con HU-033 y HU-034. */
+/** AD12 Detalle del pedido (HU-032) con el cambio de estado (HU-033). La asignación de repartidor llega con HU-034. */
 export default function DetallePedido() {
   const id = Number(useParams().id);
-  const { datos: pedido, cargando, error, recargar } = useCarga(() => servicioPedidos.obtenerAdmin(id), [id]);
+  const { datos: pedido, cargando, error, recargar, setDatos } = useCarga(() => servicioPedidos.obtenerAdmin(id), [id]);
 
   return (
     <PaginaPanel
@@ -51,6 +52,8 @@ export default function DetallePedido() {
                 )}
               </dl>
             </section>
+
+            <CambioEstado pedido={pedido} alCambiar={setDatos} />
 
             <section className="tarjeta">
               <h2>Comprador y destinatario</h2>

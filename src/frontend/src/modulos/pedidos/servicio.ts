@@ -94,7 +94,18 @@ export const servicioPedidos = {
 
   listarAdmin: (filtros: FiltrosPedidos) => api.get<Pedido[]>('/admin/pedidos', { ...filtros }),
   obtenerAdmin: (id: number) => api.get<DetallePedido>(`/admin/pedidos/${id}`),
+  cambiarEstadoAdmin: (id: number, estado: EstadoPedido) => api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado }),
 };
+
+/** RN-29: único estado al que avanza cada uno; Entregado y Cancelado son finales. */
+export const SIGUIENTE_ESTADO: Partial<Record<EstadoPedido, EstadoPedido>> = {
+  CONFIRMADO: 'EN_PREPARACION',
+  EN_PREPARACION: 'EN_CAMINO',
+  EN_CAMINO: 'ENTREGADO',
+};
+
+/** HU-033 CA-3: solo se cancela antes de salir a reparto. */
+export const ESTADOS_CANCELABLES: EstadoPedido[] = ['CONFIRMADO', 'EN_PREPARACION'];
 
 /** { horaInicio: '08:00:00', horaFin: '10:00:00' } → "08:00 – 10:00" */
 export function textoFranja({ horaInicio, horaFin }: Pick<Franja, 'horaInicio' | 'horaFin'>): string {
