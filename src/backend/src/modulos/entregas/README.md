@@ -6,20 +6,33 @@ Responsable: Juan Felipe Cortes Quintero (plan de la Fase 6, sección 4.3).
 | --- | --- |
 | Historias MVP | HU-035 Pedidos asignados al repartidor, HU-036 Actualizar el estado de la entrega |
 | Historias posteriores | — |
-| Pantallas del Figma | E02; D01 a D04 |
+| Pantallas del Figma | D01 a D04 |
 | Tablas | lectura y actualización de `pedido`; `direccion_entrega` |
 
-## Rutas propuestas
+## Rutas implementadas
 
-Se confirman en el Sprint 0. Todas cuelgan de `/api`.
+Exigen sesión con rol REPARTIDOR y solo ven o cambian pedidos con `id_repartidor` igual al de la
+sesión (RN-26). Un pedido de otro repartidor responde 404, igual que uno inexistente.
 
-- `GET /api/repartidor/entregas`
-- `GET /api/repartidor/entregas/:id`
-- `PUT /api/repartidor/entregas/:id/estado`
+| Método y ruta | Pantalla | Qué hace |
+| --- | --- | --- |
+| `GET /api/repartidor/entregas?vista=activas` | D01, D02 | En preparación y En camino, por fecha y franja de entrega (HU-035) |
+| `GET /api/repartidor/entregas?vista=historial` | D01, D04 | Entregadas, de la más reciente a la más antigua |
+| `GET /api/repartidor/entregas/:id` | D03 | Detalle con `items: [{ nombre, cantidad }]` |
+| `PUT /api/repartidor/entregas/:id/estado` | D03 | `{ estado: 'EN_CAMINO' \| 'ENTREGADO' }`; devuelve el detalle (HU-036) |
+
+Cada entrega trae `codigo`, `estado`, `destinatario`, `dedicatoria`, `fechaEntrega`, `horaInicio`,
+`horaFin`, `fechaHoraEntregaReal` y `entrega: { direccion, barrio, ciudad, referencia, zona }`. No
+incluye datos de la cuenta del cliente.
 
 ## A tener en cuenta
 
-Requiere rol REPARTIDOR. Al marcar ENTREGADO se guarda `fecha_hora_entrega_real` (CHECK `ck_pedido_entrega_real`).
+- El cambio de estado usa las mismas reglas del ciclo que el administrador
+  (`modulos/pedidos/estados.js`, RN-29): un salto responde 422 `REGLA_NEGOCIO`.
+- Al marcar Entregado se guarda `fecha_hora_entrega_real` (RN-27, CHECK `ck_pedido_entrega_real`).
+- El pedido se bloquea con `SELECT ... FOR UPDATE` dentro de `transaccion()`.
+- Pendiente: «No entregado» con motivo (HU-036 CA-4) no existe en el ENUM de `pedido.estado`; se
+  propondrá en el script `05-...sql`. E02 (pedidos en preparación del empleado) es del módulo `pedidos`.
 
 ## Cómo trabajar en este módulo
 
