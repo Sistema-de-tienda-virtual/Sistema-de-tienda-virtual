@@ -1,9 +1,11 @@
 import { ErrorApi } from '../../comun/errores.js';
 import { disponibilidad as productAvailability } from '../catalogo/servicio.js';
 import { calculateCartPricing } from './cart-pricing.js';
+import { conOperacionesCarrito } from './repositorio.js';
 
-function snapshot(rows) {
-  const { items: priced, ...totals } = calculateCartPricing(rows);
+export { adquirirBloqueoCarrito, liberarBloqueoCarrito } from './repositorio.js';
+
+function snapshot({ items: priced, ...totals }) {
   const items = priced.map(
     ({
       id,
@@ -48,6 +50,30 @@ function snapshot(rows) {
   };
 }
 
+export function leerParaCheckout(conexion, idUsuario) {
+  return conOperacionesCarrito(conexion, idUsuario, async (cart) => {
+    const rows = await cart.read();
+    if (rows.length === 0) {
+      throw new ErrorApi(409, 'CARRITO_VACIO', 'El carrito está vacío.');
+    }
+    const pricing = calculateCartPricing(rows);
+    for (const row of rows) validateStock(row, row.cantidad);
+    // El cálculo en centavos solo produce precios netos no negativos.
+    if (pricing.items.some((item) => item.precioUnitarioVigente === '0.00')) {
+      throw new ErrorApi(
+        409,
+        'PRECIO_NETO_INVALIDO',
+        'Hay un producto con precio unitario neto de cero. Revisa el carrito antes de confirmar.',
+      );
+    }
+    return snapshot(pricing);
+  });
+}
+
+export async function vaciar(conexion, idUsuario) {
+  await conOperacionesCarrito(conexion, idUsuario, (cart) => cart.clear());
+}
+
 function validateStock(product, quantity) {
   if (!product || product.estado !== 'ACTIVO') {
     throw new ErrorApi(404, 'NO_ENCONTRADO', 'Producto no encontrado.');
@@ -77,7 +103,7 @@ export function createCartService(repository) {
   function mutate(userId, write) {
     return repository.transaction(userId, async (cart) => {
       await write(cart);
-      return snapshot(await cart.read());
+      return snapshot(calculateCartPricing(await cart.read()));
     });
   }
 
@@ -101,7 +127,7 @@ export function createCartService(repository) {
 
   return {
     async get(userId) {
-      return snapshot(await repository.read(userId));
+      return snapshot(calculateCartPricing(await repository.read(userId)));
     },
     add(userId, { productoId, cantidad }) {
       return mutate(userId, async (cart) => {
