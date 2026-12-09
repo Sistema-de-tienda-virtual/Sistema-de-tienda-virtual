@@ -42,6 +42,25 @@
 .campo textarea { min-height: 96px; resize: vertical; }
 .campo input:focus, .campo select:focus, .campo textarea:focus { border-color: var(--color-primario); outline: none; box-shadow: 0 0 0 3px var(--color-primario-suave); }
 .campo-con-error input, .campo-con-error select, .campo-con-error textarea { border-color: var(--color-error); background: #fffafa; }
+.campo-contrasena { position: relative; }
+.campo-contrasena input { padding-right: 48px; }
+.campo-contrasena-ojo {
+  position: absolute;
+  top: 50%;
+  right: var(--espacio-1);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radio-sm);
+  background: none;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+.campo-contrasena-ojo:hover { color: var(--color-primario); }
+.campo-contrasena-ojo:focus-visible { outline: 2px solid var(--color-primario); outline-offset: 1px; }
 .campo-ayuda { font-size: var(--texto-sm); color: var(--color-texto-suave); }
 .campo-error { font-size: var(--texto-sm); color: var(--color-error); }
 .casillas { display: flex; flex-wrap: wrap; gap: var(--espacio-3) var(--espacio-5); }
@@ -139,3 +158,4 @@
 .logo:hover { text-decoration: none; }
 .logo-nombre { font-family: var(--fuente-titulos); font-size: var(--texto-xl); line-height: 1.1; }
 .logo-sub { font-size: var(--texto-xs); color: var(--color-primario); letter-spacing: 0.06em; text-transform: uppercase; }
+.campo-contrasena input::-ms-reveal { display: none; }

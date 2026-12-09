@@ -16,8 +16,8 @@ export default [
   'Catálogo administrativo: HU-009 a HU-012',
   [
     ['solo el administrador entra', async ({ pedir, assert, contexto }) => {
-      const admin = await pedir('POST', '/auth/login', { cuerpo: { correo: 'admin@aromaderosas.com', contrasena: 'Aroma2026' } });
-      const empleado = await pedir('POST', '/auth/login', { cuerpo: { correo: 'empleado@aromaderosas.com', contrasena: 'Aroma2026' } });
+      const admin = await pedir('POST', '/auth/login', { cuerpo: { correo: 'admin@aromaderosas.com', contrasena: process.env.DEMO_CONTRASENA } });
+      const empleado = await pedir('POST', '/auth/login', { cuerpo: { correo: 'empleado@aromaderosas.com', contrasena: process.env.DEMO_CONTRASENA } });
       assert.equal(admin.estado, 200, '¿Corrió npm run db:usuarios-demo?');
       contexto.admin = admin.cuerpo.token;
       contexto.idAdmin = admin.cuerpo.usuario.id;

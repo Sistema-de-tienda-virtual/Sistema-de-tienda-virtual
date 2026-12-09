@@ -2,7 +2,7 @@ const sello = Date.now();
 const correo = `equipo.${sello}@prueba.com`;
 
 async function token(pedir, correoLogin) {
-  const r = await pedir('POST', '/auth/login', { cuerpo: { correo: correoLogin, contrasena: 'Aroma2026' } });
+  const r = await pedir('POST', '/auth/login', { cuerpo: { correo: correoLogin, contrasena: process.env.DEMO_CONTRASENA } });
   if (r.estado !== 200) throw new Error(`No se pudo iniciar sesión con ${correoLogin}. ¿Corrió npm run db:usuarios-demo?`);
   return r.cuerpo;
 }

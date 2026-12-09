@@ -14,13 +14,14 @@ Requisitos: Docker Desktop, Node.js 22 o superior.
 
 ```bash
 # 1. Base de datos (desde la raíz del repositorio)
+cp .env.example .env        # y poner una contraseña propia en MYSQL_ROOT_PASSWORD
 docker compose up -d
 #    La primera vez ejecuta 01-crear-tablas.sql, 02-datos-prueba.sql, ... en orden.
 #    Para recargar los scripts desde cero: docker compose down -v && docker compose up -d
 
 # 2. Backend
 cd src/backend
-cp .env.example .env        # y completar DB_CONTRASENA y JWT_SECRETO
+cp .env.example .env        # y completar DB_CONTRASENA, JWT_SECRETO y DEMO_CONTRASENA
 npm install
 npm run db:usuarios-demo    # cuentas de prueba con contraseña real (ver abajo)
 npm run dev                 # http://localhost:3000/api/salud
@@ -31,13 +32,17 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-`DB_CONTRASENA` es la `MYSQL_ROOT_PASSWORD` de `docker-compose.yml`. `JWT_SECRETO` puede ser
+Ninguna contraseña se escribe en archivos que se suben: van solo en los `.env`, que están en
+`.gitignore`. Los `.env.example` muestran qué variables hacen falta, sin valores reales.
+
+`DB_CONTRASENA` es la misma `MYSQL_ROOT_PASSWORD` que pusiste en el `.env` de la raíz. `JWT_SECRETO` puede ser
 cualquier cadena larga, por ejemplo la salida de
 `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
 ### Cuentas de prueba
 
-`npm run db:usuarios-demo` deja estas cuentas con la contraseña `Aroma2026`:
+`npm run db:usuarios-demo` les pone a estas cuentas la contraseña de `DEMO_CONTRASENA` (del `.env`
+del backend). La prueba de humo usa esa misma variable para iniciar sesión:
 
 | Correo | Roles |
 | --- | --- |
