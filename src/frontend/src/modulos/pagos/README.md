@@ -1,6 +1,6 @@
 # Módulo `pagos` (frontend)
 
-Responsable: Jorge Steven Gutierrez Fierro. Pago simulado y consulta de transacciones.
+Responsable: Jorge Steven Gutierrez Fierro. Consulta de pagos persistidos y sus estados; no hay simulador ni aprobación automática.
 
 | Pantalla | Ruta | Figma | Historias |
 | --- | --- | --- | --- |
