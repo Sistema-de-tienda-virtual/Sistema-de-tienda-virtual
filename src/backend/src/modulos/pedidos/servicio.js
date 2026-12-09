@@ -178,3 +178,108 @@ export async function obtenerMiPedido(idUsuario, id) {
   if (pedido.idCliente !== idUsuario) throw errores.sinPermiso('No tienes permiso para ver este pedido.');
   return pedido;
 }
+
+// ---------------------------------------------------------------------------
+// AD70 Configuración de entregas: zonas de cobertura y franjas (RN-23, RN-24)
+// No se borran: zona y franja_horaria tienen pedidos con FK RESTRICT, así que
+// se desactivan. Lo inactivo deja de ofrecerse en el checkout (GET /zonas, /franjas).
+// ---------------------------------------------------------------------------
+
+/** Pedidos por entregar (de hoy en adelante, sin cancelar ni entregar). */
+const PENDIENTES = "p.estado NOT IN ('ENTREGADO', 'CANCELADO') AND p.fecha_entrega >= CURRENT_DATE";
+
+const SELECT_ZONA = `
+  SELECT z.id_zona AS id, z.nombre, z.estado,
+         (SELECT COUNT(*) FROM direccion_entrega d JOIN pedido p ON p.id_pedido = d.id_pedido
+           WHERE d.id_zona = z.id_zona AND ${PENDIENTES}) AS pedidosPendientes
+    FROM zona z`;
+
+const SELECT_FRANJA = `
+  SELECT f.id_franja_horaria AS id, f.hora_inicio AS horaInicio, f.hora_fin AS horaFin,
+         f.cupo_maximo AS cupoMaximo, f.estado,
+         (SELECT COUNT(*) FROM pedido p WHERE p.id_franja_horaria = f.id_franja_horaria AND ${PENDIENTES}) AS pedidosPendientes
+    FROM franja_horaria f`;
+
+export const listarZonasAdmin = () => consultar(`${SELECT_ZONA} ORDER BY z.nombre`);
+
+async function obtenerZona(id) {
+  const zona = await consultarUno(`${SELECT_ZONA} WHERE z.id_zona = ?`, [id]);
+  if (!zona) throw errores.noEncontrado('La zona no existe.');
+  return zona;
+}
+
+async function nombreZonaLibre(nombre, excepto = 0) {
+  // La collation ai_ci hace que «Norte» y «norte» cuenten como el mismo nombre.
+  if (await consultarUno('SELECT 1 AS hay FROM zona WHERE nombre = ? AND id_zona <> ?', [nombre, excepto])) {
+    throw errores.conflicto('Ya existe una zona con ese nombre.', [{ campo: 'nombre', mensaje: 'Ya existe una zona con ese nombre.' }]);
+  }
+}
+
+export async function crearZona({ nombre }) {
+  await nombreZonaLibre(nombre);
+  const [r] = await transaccion((cx) => cx.execute("INSERT INTO zona (nombre, estado) VALUES (?, 'ACTIVA')", [nombre]));
+  return obtenerZona(r.insertId);
+}
+
+export async function editarZona(id, { nombre, estado }) {
+  await obtenerZona(id);
+  await nombreZonaLibre(nombre, id);
+  await consultar('UPDATE zona SET nombre = ?, estado = ? WHERE id_zona = ?', [nombre, estado, id]);
+  return obtenerZona(id);
+}
+
+export const listarFranjasAdmin = () => consultar(`${SELECT_FRANJA} ORDER BY f.hora_inicio, f.hora_fin`);
+
+async function obtenerFranja(id) {
+  const franja = await consultarUno(`${SELECT_FRANJA} WHERE f.id_franja_horaria = ?`, [id]);
+  if (!franja) throw errores.noEncontrado('La franja no existe.');
+  return franja;
+}
+
+/**
+ * Una franja activa no puede cruzarse con otra activa: el cliente vería dos opciones para
+ * la misma hora y el cupo dejaría de ser claro. Las horas exactas tampoco se repiten,
+ * aunque la otra esté inactiva (uq_franja_horas).
+ */
+async function validarHorario({ horaInicio, horaFin, estado = 'ACTIVA' }, excepto = 0) {
+  const igual = await consultarUno(
+    'SELECT 1 AS hay FROM franja_horaria WHERE hora_inicio = ? AND hora_fin = ? AND id_franja_horaria <> ?',
+    [horaInicio, horaFin, excepto],
+  );
+  if (igual) {
+    const mensaje = 'Ya existe una franja con ese horario; actívala o edítala.';
+    throw errores.conflicto(mensaje, [{ campo: 'horaInicio', mensaje }]);
+  }
+  if (estado !== 'ACTIVA') return;
+  const cruce = await consultarUno(
+    `SELECT hora_inicio AS horaInicio, hora_fin AS horaFin FROM franja_horaria
+      WHERE estado = 'ACTIVA' AND id_franja_horaria <> ? AND hora_inicio < ? AND hora_fin > ?`,
+    [excepto, horaFin, horaInicio],
+  );
+  if (cruce) {
+    const mensaje = `Se cruza con la franja ${cruce.horaInicio.slice(0, 5)} – ${cruce.horaFin.slice(0, 5)}.`;
+    throw errores.conflicto(mensaje, [{ campo: 'horaInicio', mensaje }]);
+  }
+}
+
+export async function crearFranja(datos) {
+  await validarHorario(datos);
+  const [r] = await transaccion((cx) =>
+    cx.execute(
+      "INSERT INTO franja_horaria (hora_inicio, hora_fin, cupo_maximo, estado) VALUES (?, ?, ?, 'ACTIVA')",
+      [datos.horaInicio, datos.horaFin, datos.cupoMaximo],
+    ),
+  );
+  return obtenerFranja(r.insertId);
+}
+
+/** Bajar el cupo no toca pedidos ya confirmados: solo limita los nuevos (RN-24). */
+export async function editarFranja(id, datos) {
+  await obtenerFranja(id);
+  await validarHorario(datos, id);
+  await consultar(
+    'UPDATE franja_horaria SET hora_inicio = ?, hora_fin = ?, cupo_maximo = ?, estado = ? WHERE id_franja_horaria = ?',
+    [datos.horaInicio, datos.horaFin, datos.cupoMaximo, datos.estado, id],
+  );
+  return obtenerFranja(id);
+}

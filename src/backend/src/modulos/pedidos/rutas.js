@@ -53,4 +53,26 @@ router.put('/admin/pedidos/:id/repartidor', ...soloAdmin, validar({ params: idPa
   res.json(await servicio.asignarRepartidor(req.params.id, req.body));
 });
 
+// AD70: zonas de cobertura (RN-23). No se borran; se desactivan.
+router.get('/admin/zonas', ...soloAdmin, async (_req, res) => {
+  res.json(await servicio.listarZonasAdmin());
+});
+router.post('/admin/zonas', ...soloAdmin, validar({ body: esquemas.crearZona }), async (req, res) => {
+  res.status(201).json(await servicio.crearZona(req.body));
+});
+router.put('/admin/zonas/:id', ...soloAdmin, validar({ params: idParam, body: esquemas.editarZona }), async (req, res) => {
+  res.json(await servicio.editarZona(req.params.id, req.body));
+});
+
+// AD70: franjas horarias con su cupo (RN-24). No se borran; se desactivan.
+router.get('/admin/franjas', ...soloAdmin, async (_req, res) => {
+  res.json(await servicio.listarFranjasAdmin());
+});
+router.post('/admin/franjas', ...soloAdmin, validar({ body: esquemas.crearFranja }), async (req, res) => {
+  res.status(201).json(await servicio.crearFranja(req.body));
+});
+router.put('/admin/franjas/:id', ...soloAdmin, validar({ params: idParam, body: esquemas.editarFranja }), async (req, res) => {
+  res.json(await servicio.editarFranja(req.params.id, req.body));
+});
+
 export default router;

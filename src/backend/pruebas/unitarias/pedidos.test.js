@@ -4,7 +4,27 @@ import { ahoraLocal, disponibilidadFranja, esFechaValida } from '../../src/modul
 import { consultaFranjas, filtrosPedidos } from '../../src/modulos/pedidos/esquemas.js';
 import { codigoPedido, interpretarBusqueda } from '../../src/modulos/pedidos/formato.js';
 import { motivoRechazoAsignacion, motivoRechazoTransicion } from '../../src/modulos/pedidos/estados.js';
-import { asignarRepartidor, cambiarEstado } from '../../src/modulos/pedidos/esquemas.js';
+import { asignarRepartidor, cambiarEstado, crearFranja, editarFranja, editarZona } from '../../src/modulos/pedidos/esquemas.js';
+
+const primerMensaje = (esquema, datos) => esquema.safeParse(datos).error.issues[0].message;
+
+test('AD70: la franja normaliza las horas y exige fin después de inicio y cupo >= 1', () => {
+  assert.deepEqual(crearFranja.parse({ horaInicio: '8:00', horaFin: '10:00', cupoMaximo: '5' }), {
+    horaInicio: '08:00:00',
+    horaFin: '10:00:00',
+    cupoMaximo: 5,
+  });
+  assert.equal(primerMensaje(crearFranja, { horaInicio: '10:00', horaFin: '09:00', cupoMaximo: 5 }), 'La hora de fin debe ser posterior a la de inicio.');
+  assert.equal(primerMensaje(crearFranja, { horaInicio: '25:00', horaFin: '26:00', cupoMaximo: 5 }), 'Usa el formato HH:MM.');
+  assert.equal(primerMensaje(crearFranja, { horaInicio: '08:00', horaFin: '10:00', cupoMaximo: 0 }), 'El cupo debe ser al menos 1.');
+  assert.equal(primerMensaje(editarFranja, { horaInicio: '08:00', horaFin: '10:00', cupoMaximo: 3 }), 'El estado es obligatorio.');
+});
+
+test('AD70: la zona exige nombre y un estado válido', () => {
+  assert.deepEqual(editarZona.parse({ nombre: '  Zona Oriente ', estado: 'INACTIVA' }), { nombre: 'Zona Oriente', estado: 'INACTIVA' });
+  assert.equal(primerMensaje(editarZona, { nombre: '  ', estado: 'ACTIVA' }), 'El nombre es obligatorio.');
+  assert.equal(primerMensaje(editarZona, { nombre: 'Norte', estado: 'BORRADA' }), 'Estado no válido.');
+});
 
 test('HU-034: el repartidor se asigna o se cambia solo En preparación', () => {
   assert.equal(motivoRechazoAsignacion('EN_PREPARACION'), null);
