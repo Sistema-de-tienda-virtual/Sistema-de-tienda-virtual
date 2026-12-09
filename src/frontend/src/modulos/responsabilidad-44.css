@@ -1,0 +1,18 @@
+/* Alias locales para que las pantallas recuperadas usen los tokens Figma de main. */
+:root {
+  --color-ink: var(--color-texto);
+  --color-primary: var(--color-primario);
+  --color-primary-dark: var(--color-primario-oscuro);
+  --color-soft: var(--color-primario-borde);
+  --color-tint: var(--color-primario-suave);
+  --color-surface: var(--color-superficie);
+  --color-canvas: var(--color-fondo);
+  --color-muted: var(--color-texto-suave);
+  --color-border: var(--color-borde);
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-pill: var(--radio-pill);
+  --font-heading: var(--fuente-titulos);
+  --font-body: var(--fuente-texto);
+}
