@@ -53,8 +53,8 @@ export function ListadoPromociones() {
       titulo="Promociones"
       descripcion="Planifica campañas y consulta su vigencia."
       referencia="RF-014"
+      acciones={<Link to="nueva" className="boton boton-primario">+ Nueva promoción</Link>}
     >
-      <Link to="nueva" className="boton boton-primario promociones-nueva">+ Nueva promoción</Link>
       {aviso && <Alerta tipo="exito">{aviso}</Alerta>}
       {cargando ? <Cargando /> : error ? <ErrorCarga mensaje={error} alReintentar={recargar} /> :
         !datos?.length ? <Vacio titulo="No hay promociones">Crea una promoción para iniciar una campaña.</Vacio> :
@@ -68,7 +68,7 @@ export function ListadoPromociones() {
                 <td>{promo.productos.map((producto) => producto.nombre).join(', ') || 'Sin productos'}</td>
                 <td>{vigencia(promo.inicio, promo.fin)}</td>
                 <td><span className={'promociones-estado promociones-estado-' + promo.vigencia.toLowerCase()}>{estados[promo.vigencia]}</span></td>
-                <td><Link className="boton boton-secundario" to={promo.id + '/editar'} aria-label={'Editar ' + promo.nombre}>Editar</Link></td>
+                <td><Link to={promo.id + '/editar'} aria-label={'Editar ' + promo.nombre}>Editar →</Link></td>
               </tr>
             ))}</tbody>
           </table>
