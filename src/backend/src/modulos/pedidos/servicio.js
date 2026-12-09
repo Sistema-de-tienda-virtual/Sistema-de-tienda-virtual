@@ -1,5 +1,6 @@
 import { consultar, consultarUno, transaccion } from '../../config/db.js';
 import { errores } from '../../comun/errores.js';
+import { devolverStock } from '../inventario/servicio.js';
 import { motivoRechazoTransicion } from './estados.js';
 import { ahoraLocal, disponibilidadFranja } from './franjas.js';
 import { codigoPedido, interpretarBusqueda } from './formato.js';
@@ -45,6 +46,7 @@ const SELECT_PEDIDO = `
   SELECT p.id_pedido AS id, p.fecha_creacion AS fechaCreacion, p.estado, p.total,
          p.id_usuario AS idCliente, u.nombre AS cliente, u.correo AS correoCliente,
          p.nombre_comprador AS comprador, p.nombre_destinatario AS destinatario,
+         p.telefono_destinatario AS telefonoDestinatario,
          p.fecha_entrega AS fechaEntrega, p.id_franja_horaria AS idFranja,
          f.hora_inicio AS horaInicio, f.hora_fin AS horaFin,
          p.id_repartidor AS idRepartidor, r.nombre AS repartidor,
@@ -101,7 +103,17 @@ export async function obtenerPedido(id) {
       ORDER BY ip.id_item_pedido`,
     [id],
   );
-  return { ...aPedido(fila), items };
+  // HU-033 CA-1: cada cambio con su fecha y hora, quién lo hizo y el motivo (script 05).
+  const historial = await consultar(
+    `SELECT h.estado_anterior AS estadoAnterior, h.estado_nuevo AS estadoNuevo, h.motivo,
+            h.fecha_hora AS fechaHora, u.nombre AS usuario
+       FROM historial_estado_pedido h
+       JOIN usuario u ON u.id_usuario = h.id_usuario
+      WHERE h.id_pedido = ?
+      ORDER BY h.fecha_hora, h.id_historial`,
+    [id],
+  );
+  return { ...aPedido(fila), items, historial };
 }
 
 // ---------------------------------------------------------------------------
@@ -109,20 +121,37 @@ export async function obtenerPedido(id) {
 // ---------------------------------------------------------------------------
 
 /**
- * AD13 Cambiar estado. Respeta el ciclo (RN-29, AD16) y al marcar ENTREGADO guarda
- * la fecha y hora real (ck_pedido_entrega_real). El pedido se bloquea con FOR UPDATE
- * para que dos cambios simultáneos no se salten el ciclo.
+ * Guarda un cambio de estado ya validado, dentro de la transacción de quien lo llama
+ * (administrador o repartidor) y con el pedido bloqueado con FOR UPDATE:
+ * - al marcar ENTREGADO guarda la fecha y hora real (ck_pedido_entrega_real);
+ * - registra quién, cuándo, de qué estado a cuál y el motivo (HU-033 CA-1 y CA-3, script 05);
+ * - al cancelar devuelve al inventario lo que el pedido descontó (RN-23).
  */
-export async function cambiarEstado(id, { estado }) {
+export async function registrarCambioEstado(cx, { idPedido, actual, nuevo, motivo, idUsuario }) {
+  await cx.execute(
+    `UPDATE pedido SET estado = ?, fecha_hora_entrega_real = ${nuevo === 'ENTREGADO' ? 'NOW()' : 'NULL'} WHERE id_pedido = ?`,
+    [nuevo, idPedido],
+  );
+  await cx.execute(
+    `INSERT INTO historial_estado_pedido (id_pedido, id_usuario, estado_anterior, estado_nuevo, motivo)
+     VALUES (?, ?, ?, ?, ?)`,
+    [idPedido, idUsuario, actual, nuevo, motivo ?? null],
+  );
+  if (nuevo === 'CANCELADO') await devolverStock(cx, { idPedido, idUsuario, codigo: codigoPedido(idPedido) });
+}
+
+/**
+ * AD13 Cambiar estado. Respeta el ciclo (RN-29, AD16). El pedido se bloquea con
+ * FOR UPDATE para que dos cambios simultáneos no se salten el ciclo.
+ */
+export async function cambiarEstado(id, { estado, motivo }, idUsuario) {
   await transaccion(async (cx) => {
     const [filas] = await cx.execute('SELECT estado, id_repartidor FROM pedido WHERE id_pedido = ? FOR UPDATE', [id]);
     if (!filas.length) throw errores.noEncontrado('El pedido no existe.');
-    const rechazo = motivoRechazoTransicion(filas[0].estado, estado, { tieneRepartidor: filas[0].id_repartidor !== null });
+    const actual = filas[0].estado;
+    const rechazo = motivoRechazoTransicion(actual, estado, { tieneRepartidor: filas[0].id_repartidor !== null });
     if (rechazo) throw errores.reglaNegocio(rechazo);
-    await cx.execute(
-      `UPDATE pedido SET estado = ?, fecha_hora_entrega_real = ${estado === 'ENTREGADO' ? 'NOW()' : 'NULL'} WHERE id_pedido = ?`,
-      [estado, id],
-    );
+    await registrarCambioEstado(cx, { idPedido: id, actual, nuevo: estado, motivo, idUsuario });
   });
   return obtenerPedido(id);
 }
