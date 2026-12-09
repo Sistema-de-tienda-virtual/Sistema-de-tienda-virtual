@@ -30,6 +30,14 @@ const estadoPedido = z.enum(ESTADOS_PEDIDO, {
 /** PUT /api/admin/pedidos/:id/estado (HU-033, AD13). */
 export const cambiarEstado = z.object({ estado: estadoPedido });
 
+/** PUT /api/admin/pedidos/:id/repartidor (HU-034, AD14). */
+export const asignarRepartidor = z.object({
+  idRepartidor: z.coerce
+    .number({ required_error: 'Selecciona un repartidor.', invalid_type_error: 'Selecciona un repartidor.' })
+    .int('Selecciona un repartidor.')
+    .positive('Selecciona un repartidor.'),
+});
+
 /** GET /api/admin/pedidos?estado=&fecha=&busqueda= (HU-032 CA-2 y CA-3). */
 export const filtrosPedidos = z.object({
   estado: estadoPedido.optional(),

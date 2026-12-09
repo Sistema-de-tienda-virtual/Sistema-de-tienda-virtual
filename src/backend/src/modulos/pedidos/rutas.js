@@ -38,4 +38,9 @@ router.put('/admin/pedidos/:id/estado', ...soloAdmin, validar({ params: idParam,
   res.json(await servicio.cambiarEstado(req.params.id, req.body));
 });
 
+// HU-034: asignar o cambiar el repartidor de un pedido en preparación (AD14, AD15).
+router.put('/admin/pedidos/:id/repartidor', ...soloAdmin, validar({ params: idParam, body: esquemas.asignarRepartidor }), async (req, res) => {
+  res.json(await servicio.asignarRepartidor(req.params.id, req.body));
+});
+
 export default router;

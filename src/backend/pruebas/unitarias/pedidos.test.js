@@ -3,8 +3,23 @@ import assert from 'node:assert/strict';
 import { ahoraLocal, disponibilidadFranja, esFechaValida } from '../../src/modulos/pedidos/franjas.js';
 import { consultaFranjas, filtrosPedidos } from '../../src/modulos/pedidos/esquemas.js';
 import { codigoPedido, interpretarBusqueda } from '../../src/modulos/pedidos/formato.js';
-import { motivoRechazoTransicion } from '../../src/modulos/pedidos/estados.js';
-import { cambiarEstado } from '../../src/modulos/pedidos/esquemas.js';
+import { motivoRechazoAsignacion, motivoRechazoTransicion } from '../../src/modulos/pedidos/estados.js';
+import { asignarRepartidor, cambiarEstado } from '../../src/modulos/pedidos/esquemas.js';
+
+test('HU-034: el repartidor se asigna o se cambia solo En preparación', () => {
+  assert.equal(motivoRechazoAsignacion('EN_PREPARACION'), null);
+  assert.equal(motivoRechazoAsignacion('CONFIRMADO'), 'El pedido debe estar en preparación antes de asignar repartidor.');
+  for (const estado of ['EN_CAMINO', 'ENTREGADO', 'CANCELADO']) {
+    assert.match(motivoRechazoAsignacion(estado), /No se puede cambiar el repartidor/, estado);
+  }
+});
+
+test('HU-034: el cuerpo exige un id de repartidor', () => {
+  assert.deepEqual(asignarRepartidor.parse({ idRepartidor: '7' }), { idRepartidor: 7 });
+  for (const cuerpo of [{}, { idRepartidor: 0 }, { idRepartidor: 'x' }]) {
+    assert.equal(asignarRepartidor.safeParse(cuerpo).error.issues[0].message, 'Selecciona un repartidor.', JSON.stringify(cuerpo));
+  }
+});
 
 const conRepartidor = { tieneRepartidor: true };
 const sinRepartidor = { tieneRepartidor: false };
