@@ -1,7 +1,8 @@
 import { consultar, consultarUno, transaccion } from '../../config/db.js';
 import { errores } from '../../comun/errores.js';
+import { ROLES } from '../../comun/roles.js';
 import { devolverStock } from '../inventario/servicio.js';
-import { motivoRechazoTransicion } from './estados.js';
+import { motivoRechazoAsignacion, motivoRechazoTransicion } from './estados.js';
 import { ahoraLocal, disponibilidadFranja } from './franjas.js';
 import { codigoPedido, interpretarBusqueda } from './formato.js';
 
@@ -152,6 +153,37 @@ export async function cambiarEstado(id, { estado, motivo }, idUsuario) {
     const rechazo = motivoRechazoTransicion(actual, estado, { tieneRepartidor: filas[0].id_repartidor !== null });
     if (rechazo) throw errores.reglaNegocio(rechazo);
     await registrarCambioEstado(cx, { idPedido: id, actual, nuevo: estado, motivo, idUsuario });
+  });
+  return obtenerPedido(id);
+}
+
+// ---------------------------------------------------------------------------
+// Asignación de repartidor: HU-034
+// ---------------------------------------------------------------------------
+
+/**
+ * AD14 Asignar repartidor. Solo con el pedido En preparación (CA-1 a CA-3) y solo a una
+ * cuenta ACTIVA con rol REPARTIDOR (AD15, sección 6 del plan). Reemplaza al anterior:
+ * un pedido tiene un repartidor a la vez (RN-25).
+ */
+export async function asignarRepartidor(id, { idRepartidor }) {
+  await transaccion(async (cx) => {
+    const [pedidos] = await cx.execute('SELECT estado FROM pedido WHERE id_pedido = ? FOR UPDATE', [id]);
+    if (!pedidos.length) throw errores.noEncontrado('El pedido no existe.');
+    const rechazo = motivoRechazoAsignacion(pedidos[0].estado);
+    if (rechazo) throw errores.reglaNegocio(rechazo);
+
+    const [repartidores] = await cx.execute(
+      `SELECT 1 FROM usuario u
+         JOIN usuario_rol ur ON ur.id_usuario = u.id_usuario
+         JOIN rol r ON r.id_rol = ur.id_rol
+        WHERE u.id_usuario = ? AND u.estado = 'ACTIVO' AND r.nombre = ?`,
+      [idRepartidor, ROLES.REPARTIDOR],
+    );
+    if (!repartidores.length) {
+      throw errores.validacion([{ campo: 'idRepartidor', mensaje: 'El repartidor no existe o no está activo.' }]);
+    }
+    await cx.execute('UPDATE pedido SET id_repartidor = ? WHERE id_pedido = ?', [idRepartidor, id]);
   });
   return obtenerPedido(id);
 }

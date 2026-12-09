@@ -41,6 +41,7 @@ Exigen sesión con rol ADMINISTRADOR.
 | `GET /api/admin/pedidos?estado=&fecha=&busqueda=` | AD11 | Todos los pedidos, del más reciente al más antiguo (HU-032). `estado` es uno del ciclo, `fecha` es la de entrega (admite fechas pasadas) y `busqueda` acepta el código (`AR-1052`, `#1052`, `1052`) o parte del nombre del cliente o del destinatario |
 | `GET /api/admin/pedidos/:id` | AD12 | El mismo pedido con `telefonoDestinatario`, `items: [{ idProducto, nombre, cantidad, precioUnitario, subtotal }]` e `historial: [{ estadoAnterior, estadoNuevo, motivo, fechaHora, usuario }]`; 404 si no existe |
 | `PUT /api/admin/pedidos/:id/estado` | AD13, AD16–AD18 | `{ estado, motivo? }`: cambia el estado según el ciclo y devuelve el detalle actualizado (HU-033) |
+| `PUT /api/admin/pedidos/:id/repartidor` | AD14, AD15 | `{ idRepartidor }`: asigna o cambia el repartidor y devuelve el detalle (HU-034) |
 
 Reglas del cambio de estado (`estados.js`, RN-29):
 
@@ -61,6 +62,16 @@ Reglas del cambio de estado (`estados.js`, RN-29):
 
 Pendiente: reprogramar no cambia la fecha ni la franja de entrega; si hace falta, se agregará en otra iteración.
 
+Reglas de la asignación (HU-034, RN-25):
+
+- Solo con el pedido En preparación. Confirmado responde 422 «El pedido debe estar en preparación
+  antes de asignar repartidor» (CA-3); En camino, Entregado o Cancelado ya no cambian de repartidor.
+- Solo a una cuenta `ACTIVO` con rol REPARTIDOR; si no, 400 `VALIDACION` en el campo `idRepartidor`.
+- Reasignar reemplaza al anterior (CA-2). La lista para elegir sale de
+  `GET /api/admin/usuarios?rol=REPARTIDOR&estado=ACTIVO` (módulo usuarios); si está vacía, el panel
+  muestra «No hay repartidores disponibles» (CA-4, AD15).
+- No hay notificaciones en el sistema, así que el aviso del cambio (CA-2) es el mensaje del panel.
+
 Cada pedido trae `codigo` (`AR-0001`), `cliente` y `correoCliente` (la cuenta), `comprador` y
 `destinatario` (RN-G2), `fechaEntrega`, `horaInicio`, `horaFin`, `repartidor` (o `null`), `total`,
 `estado`, `dedicatoria`, `fechaHoraEntregaReal` y `entrega: { direccion, barrio, ciudad, referencia, zona }`.
@@ -73,7 +84,6 @@ Se confirman en el acuerdo de contratos. Todas cuelgan de `/api`.
 - `POST /api/pedidos`
 - `GET /api/pedidos/mios`
 - `GET /api/pedidos/:id`
-- `PUT /api/admin/pedidos/:id/repartidor`
 
 ## A tener en cuenta
 

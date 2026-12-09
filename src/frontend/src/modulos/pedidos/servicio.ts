@@ -110,7 +110,16 @@ export const servicioPedidos = {
   /** Cancelar y No entregado exigen `motivo` (HU-033 CA-3, HU-036 CA-4). */
   cambiarEstadoAdmin: (id: number, estado: EstadoPedido, motivo?: string) =>
     api.put<DetallePedido>(`/admin/pedidos/${id}/estado`, { estado, motivo }),
+  /** Repartidores activos (sección 6 del plan: los da el módulo usuarios). */
+  listarRepartidores: () => api.get<Repartidor[]>('/admin/usuarios', { rol: 'REPARTIDOR', estado: 'ACTIVO' }),
+  asignarRepartidor: (id: number, idRepartidor: number) => api.put<DetallePedido>(`/admin/pedidos/${id}/repartidor`, { idRepartidor }),
 };
+
+export interface Repartidor {
+  id: number;
+  nombre: string;
+  correo: string;
+}
 
 /** RN-29: estados a los que pasa cada uno, además de Cancelado. Entregado y Cancelado son finales. */
 export const SIGUIENTES_ESTADOS: Partial<Record<EstadoPedido, EstadoPedido[]>> = {

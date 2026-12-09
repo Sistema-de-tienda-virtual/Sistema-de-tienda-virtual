@@ -54,3 +54,13 @@ export function motivoRechazoTransicion(actual, nuevo, { tieneRepartidor }) {
   if (nuevo === 'EN_CAMINO' && !tieneRepartidor) return 'Asigna un repartidor antes de marcar el pedido «En camino».';
   return null;
 }
+
+/**
+ * HU-034: el repartidor se asigna o se cambia solo mientras el pedido está En preparación
+ * (CA-1, CA-2 y CA-3). Devuelve el motivo del rechazo o null.
+ */
+export function motivoRechazoAsignacion(estado) {
+  if (estado === 'EN_PREPARACION') return null;
+  if (estado === 'CONFIRMADO') return 'El pedido debe estar en preparación antes de asignar repartidor.';
+  return `No se puede cambiar el repartidor de un pedido «${NOMBRE_ESTADO[estado]}».`;
+}
