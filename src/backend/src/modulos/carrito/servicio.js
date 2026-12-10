@@ -15,6 +15,7 @@ function snapshot({ items: priced, ...totals }) {
       cantidad,
       estado,
       stockActual,
+      imagenUrl,
       precioUnitarioVigente,
       promocion,
       subtotalBruto,
@@ -32,7 +33,7 @@ function snapshot({ items: priced, ...totals }) {
       subtotalNeto,
       cantidad,
       stockDisponible: stockActual,
-      imagenUrl: '/imagenes/producto-sin-imagen.png',
+      imagenUrl: imagenUrl ?? '/imagenes/producto-sin-imagen.png',
       disponibilidad:
         estado !== 'ACTIVO'
           ? 'INACTIVO'

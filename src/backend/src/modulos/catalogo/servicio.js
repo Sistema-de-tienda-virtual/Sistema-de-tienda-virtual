@@ -1,6 +1,9 @@
 import { errores } from '../../comun/errores.js';
 import * as repositorio from './repositorio.js';
 
+/** Imagen cuando el producto no tiene `imagen_url` (script 06). */
+const IMAGEN_RESPALDO = '/imagenes/producto-sin-imagen.png';
+
 export function disponibilidad(stock) {
   if (stock === null) return 'INVENTARIO_NO_DISPONIBLE';
   return stock === 0 ? 'AGOTADO' : 'DISPONIBLE';
@@ -12,7 +15,7 @@ function resumir(fila) {
     nombre: fila.nombre,
     precio: fila.precio,
     categoria: { id: fila.categoriaId, nombre: fila.categoriaNombre },
-    imagenUrl: '/imagenes/producto-sin-imagen.png',
+    imagenUrl: fila.imagenUrl ?? IMAGEN_RESPALDO,
     disponibilidad: disponibilidad(fila.stockActual),
   };
 }

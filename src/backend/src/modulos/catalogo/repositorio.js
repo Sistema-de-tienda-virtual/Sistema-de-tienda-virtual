@@ -19,7 +19,7 @@ const catalogo = `WITH promociones_vigentes AS (
       p.precio * (100 - COALESCE(pv.porcentaje_descuento, 0)) / 100, 2
     ) AS DECIMAL(12, 2)) AS precio,
     p.id_categoria AS categoriaId, c.nombre AS categoriaNombre,
-    c.estado AS categoriaEstado, i.stock_actual AS stockActual, p.descripcion
+    c.estado AS categoriaEstado, i.stock_actual AS stockActual, p.descripcion, p.imagen_url AS imagenUrl
   FROM producto p
   JOIN categoria c ON c.id_categoria = p.id_categoria
   LEFT JOIN inventario i ON i.id_producto = p.id_producto
@@ -28,7 +28,7 @@ const catalogo = `WITH promociones_vigentes AS (
   WHERE p.estado = 'ACTIVO'
 )`;
 const campos = `CAST(p.id_producto AS CHAR) AS id, p.nombre, CAST(p.precio AS CHAR) AS precio,
-  CAST(p.categoriaId AS CHAR) AS categoriaId, p.categoriaNombre, p.stockActual`;
+  CAST(p.categoriaId AS CHAR) AS categoriaId, p.categoriaNombre, p.stockActual, p.imagenUrl`;
 const origen = 'FROM productos_catalogo p';
 
 const erroresConexion = new Set([
