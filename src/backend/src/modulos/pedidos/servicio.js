@@ -1,7 +1,10 @@
-import { consultar, consultarUno, transaccion } from '../../config/db.js';
-import { errores } from '../../comun/errores.js';
+import { consultar, consultarUno, pool, transaccion } from '../../config/db.js';
+import { ErrorApi, errores } from '../../comun/errores.js';
 import { ROLES } from '../../comun/roles.js';
-import { devolverStock } from '../inventario/servicio.js';
+import { adquirirBloqueoCarrito, leerParaCheckout, liberarBloqueoCarrito, vaciar } from '../carrito/servicio.js';
+import { descontarStock, devolverStock } from '../inventario/servicio.js';
+import { registrarPago } from '../pagos/servicio.js';
+import { itemsDelPedido, mensajeFranja } from './checkout.js';
 import { motivoRechazoAsignacion, motivoRechazoTransicion } from './estados.js';
 import { ahoraLocal, disponibilidadFranja } from './franjas.js';
 import { codigoPedido, interpretarBusqueda } from './formato.js';
@@ -311,4 +314,128 @@ export async function editarFranja(id, datos) {
     [datos.horaInicio, datos.horaFin, datos.cupoMaximo, datos.estado, id],
   );
   return obtenerFranja(id);
+}
+
+// ---------------------------------------------------------------------------
+// Checkout: HU-023, HU-024, HU-025 y HU-026
+// ---------------------------------------------------------------------------
+
+/** 422 con el campo del formulario que hay que corregir. */
+const rechazoEnCampo = (campo, mensaje) => new ErrorApi(422, 'REGLA_NEGOCIO', mensaje, [{ campo, mensaje }]);
+
+/**
+ * Bloqueo del carrito + transacción, según el contrato del módulo carrito (README,
+ * «Orden de ejecución»): el bloqueo se toma ANTES de la transacción en la misma
+ * conexión y se libera después del COMMIT o ROLLBACK. Si el estado de la conexión
+ * queda incierto, se descarta en vez de devolverla al pool.
+ */
+async function conCarritoBloqueado(idUsuario, trabajo) {
+  const conexion = await pool.getConnection();
+  let reutilizable = false;
+  let transaccionTerminada = false;
+  try {
+    if (!(await adquirirBloqueoCarrito(conexion, idUsuario))) {
+      reutilizable = true;
+      throw new ErrorApi(409, 'CARRITO_OCUPADO', 'Tu carrito se está actualizando. Intenta de nuevo en unos segundos.');
+    }
+    await conexion.beginTransaction();
+    let resultado;
+    try {
+      resultado = await trabajo(conexion);
+    } catch (error) {
+      await conexion.rollback();
+      transaccionTerminada = true;
+      throw error;
+    }
+    await conexion.commit();
+    transaccionTerminada = true;
+    return resultado;
+  } finally {
+    try {
+      if (transaccionTerminada) reutilizable = await liberarBloqueoCarrito(conexion, idUsuario);
+    } catch (error) {
+      console.error('No se pudo liberar el bloqueo del carrito', error);
+    } finally {
+      if (reutilizable) conexion.release();
+      else conexion.destroy();
+    }
+  }
+}
+
+/**
+ * HU-026 Confirmar el pedido. Todo en una sola transacción (sección 6 del plan):
+ *  1. lee el carrito con precio y promoción vigentes (carrito: CARRITO_VACIO, STOCK_INSUFICIENTE…);
+ *  2. valida la zona activa (HU-023 CA-4, RN-23) y la franja activa, con cupo y sin empezar
+ *     (HU-024, RN-24, RN-G1); la franja se bloquea con FOR UPDATE para que dos compras no
+ *     tomen el último cupo a la vez;
+ *  3. guarda el pedido CONFIRMADO, la dirección, los ítems con el precio congelado (RN-13) y
+ *     el primer registro del historial;
+ *  4. descuenta el stock (inventario, HU-038) y registra el pago (pagos, HU-028);
+ *  5. vacía el carrito.
+ * Si cualquier paso falla no se guarda nada y el carrito queda como estaba (HU-026 CA-2 y CA-3).
+ */
+export async function crearPedido(idUsuario, datos) {
+  const idPedido = await conCarritoBloqueado(idUsuario, async (cx) => {
+    const carrito = await leerParaCheckout(cx, idUsuario);
+
+    const [zonas] = await cx.execute("SELECT 1 AS hay FROM zona WHERE id_zona = ? AND estado = 'ACTIVA'", [datos.idZona]);
+    if (!zonas.length) throw rechazoEnCampo('idZona', 'No hay cobertura de entrega en esa zona.');
+
+    const [franjas] = await cx.execute(
+      'SELECT hora_inicio AS horaInicio, cupo_maximo AS cupoMaximo, estado FROM franja_horaria WHERE id_franja_horaria = ? FOR UPDATE',
+      [datos.idFranja],
+    );
+    if (!franjas.length) throw rechazoEnCampo('idFranja', 'La franja elegida no existe.');
+    const [[{ ocupados }]] = await cx.execute(
+      "SELECT COUNT(*) AS ocupados FROM pedido WHERE id_franja_horaria = ? AND fecha_entrega = ? AND estado <> 'CANCELADO'",
+      [datos.idFranja, datos.fechaEntrega],
+    );
+    const franja = franjas[0];
+    const problemaFranja = mensajeFranja({
+      estado: franja.estado,
+      ...disponibilidadFranja({ ...franja, ocupados: Number(ocupados) }, datos.fechaEntrega, ahoraLocal()),
+    });
+    if (problemaFranja) throw rechazoEnCampo('idFranja', problemaFranja);
+
+    const [[cuenta]] = await cx.execute('SELECT nombre FROM usuario WHERE id_usuario = ?', [idUsuario]);
+    const total = Number(carrito.total);
+    const [r] = await cx.execute(
+      `INSERT INTO pedido (id_usuario, id_franja_horaria, nombre_comprador, nombre_destinatario,
+                           telefono_destinatario, fecha_entrega, dedicatoria, estado, total)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'CONFIRMADO', ?)`,
+      [
+        idUsuario,
+        datos.idFranja,
+        cuenta.nombre,
+        // HU-023 CA-1 y CA-2 / RN-G2: comprador y destinatario se guardan por separado.
+        datos.paraOtraPersona ? datos.nombreDestinatario : cuenta.nombre,
+        datos.telefonoDestinatario,
+        datos.fechaEntrega,
+        datos.dedicatoria,
+        total,
+      ],
+    );
+    const id = r.insertId;
+    await cx.execute(
+      'INSERT INTO direccion_entrega (id_pedido, id_zona, direccion, barrio, ciudad, referencia) VALUES (?, ?, ?, ?, ?, ?)',
+      [id, datos.idZona, datos.direccion, datos.barrio, datos.ciudad, datos.referencia],
+    );
+    const items = itemsDelPedido(carrito);
+    for (const item of items) {
+      await cx.execute(
+        'INSERT INTO item_pedido (id_pedido, id_producto, cantidad, precio_unitario) VALUES (?, ?, ?, ?)',
+        [id, item.idProducto, item.cantidad, item.precioUnitario],
+      );
+    }
+    await cx.execute(
+      "INSERT INTO historial_estado_pedido (id_pedido, id_usuario, estado_anterior, estado_nuevo) VALUES (?, ?, NULL, 'CONFIRMADO')",
+      [id, idUsuario],
+    );
+
+    await descontarStock(cx, { idPedido: id, idUsuario, items: items.map(({ idProducto, cantidad }) => ({ idProducto, cantidad })) });
+    await registrarPago(cx, { idPedido: id, monto: total, metodo: datos.metodoPago });
+    await vaciar(cx, idUsuario);
+    return id;
+  });
+  return obtenerPedido(idPedido);
 }

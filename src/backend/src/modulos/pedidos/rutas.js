@@ -23,6 +23,11 @@ router.get('/franjas', ...soloCliente, validar({ query: esquemas.consultaFranjas
   res.json(await servicio.listarFranjas(req.consulta.fecha));
 });
 
+// HU-023 a HU-026: confirmar el pedido con el carrito del cliente (R05–R06 / C06–C07).
+router.post('/pedidos', ...soloCliente, validar({ body: esquemas.crearPedido }), async (req, res) => {
+  res.status(201).json(await servicio.crearPedido(req.usuario.id, req.body));
+});
+
 // HU-029: historial de mis pedidos (R07 / C08). Va antes de /pedidos/:id.
 router.get('/pedidos/mios', ...soloCliente, async (req, res) => {
   res.json(await servicio.listarMisPedidos(req.usuario.id));
