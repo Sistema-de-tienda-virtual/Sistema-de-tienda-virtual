@@ -1020,3 +1020,101 @@
     font-size: var(--texto-md);
   }
 }
+
+/* Chips de categorías del encabezado del catálogo (visitante y cliente). */
+.catalogo-publico .catalogo-chips {
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.catalogo-publico .catalogo-chips .catalogo-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pill);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-titulo);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.catalogo-publico .catalogo-chips .catalogo-chip:hover {
+  border-color: var(--color-primario);
+  background: #fff;
+  box-shadow: var(--sombra-tarjeta);
+  transform: translateY(-1px);
+}
+
+.catalogo-publico .catalogo-chips .catalogo-chip:focus-visible {
+  outline: 2px solid var(--color-primario-oscuro);
+  outline-offset: 2px;
+}
+
+.catalogo-publico .catalogo-chips .catalogo-chip[aria-pressed='true'] {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(190, 77, 120, 0.28);
+  transform: none;
+}
+
+.catalogo-chip__texto {
+  overflow: hidden;
+  max-width: 18ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* En pantallas angostas los chips quedan en una sola fila deslizable. */
+@media (max-width: 720px) {
+  .catalogo-publico .catalogo-chips {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--espacio-4));
+    margin-top: 12px;
+    margin-bottom: -10px;
+    padding: 6px var(--espacio-4) 16px;
+    overflow-x: auto;
+    scroll-padding-inline: var(--espacio-4);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .catalogo-publico .catalogo-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .catalogo-publico .catalogo-chips li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo-publico .catalogo-chips .catalogo-chip {
+    transition: none;
+  }
+
+  .catalogo-publico .catalogo-chips .catalogo-chip:hover {
+    transform: none;
+  }
+}
+
+/* Resultados anteriores mientras llega una búsqueda nueva. */
+.catalogo-resultados--actualizando .product-grid {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+}

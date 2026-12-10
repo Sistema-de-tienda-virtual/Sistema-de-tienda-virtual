@@ -10,6 +10,7 @@ import { Icono } from '../componentes';
 import { useSesion } from '../estado/sesion';
 import { INICIO_ROL } from '../estado/tipos';
 import { useOptionalCart } from '../modulos/carrito/contexto-carrito';
+import { useBusquedaUrl } from '../modulos/catalogo/use-busqueda-url';
 import { MarcaTienda } from './marca-tienda';
 
 function BuscadorTienda({
@@ -19,26 +20,13 @@ function BuscadorTienda({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [params, setParams] = useSearchParams();
-  const query = params.get('busqueda') ?? '';
-  const [draft, setDraft] = useState({ source: query, value: query });
-  if (draft.source !== query) setDraft({ source: query, value: query });
-  const value = draft.source === query ? draft.value : query;
-  const normalized = value.trim();
-  const tooLong = [...normalized].length > 150;
-
-  useEffect(() => {
-    if (location.pathname !== '/catalogo' || normalized === query || tooLong)
-      return;
-    const timer = window.setTimeout(() => {
-      const next = new URLSearchParams(params);
-      next.delete('pagina');
-      if (normalized) next.set('busqueda', normalized);
-      else next.delete('busqueda');
-      setParams(next, { replace: true });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [location.pathname, normalized, params, query, setParams, tooLong]);
+  const [params] = useSearchParams();
+  const {
+    valor: value,
+    normalizado: normalized,
+    demasiadoLarga: tooLong,
+    escribir,
+  } = useBusquedaUrl({ activa: location.pathname === '/catalogo' });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,9 +60,7 @@ function BuscadorTienda({
         placeholder="Buscar rosas y ramos"
         aria-invalid={tooLong}
         aria-describedby={tooLong ? 'tienda-busqueda-error' : undefined}
-        onChange={(event) =>
-          setDraft({ source: query, value: event.target.value })
-        }
+        onChange={(event) => escribir(event.target.value)}
       />
       {tooLong && (
         <span

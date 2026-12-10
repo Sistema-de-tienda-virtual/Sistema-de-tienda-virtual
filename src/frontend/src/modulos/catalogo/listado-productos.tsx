@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   FilterRadioGroup,
@@ -9,6 +9,7 @@ import {
 import type { CatalogResponse } from './tipos';
 import { formatPrice, ProductCard } from './tarjeta-producto';
 import { useCatalogQuery, type Result } from './use-consulta-catalogo';
+import { useBusquedaUrl } from './use-busqueda-url';
 
 import { useSesion } from '../../estado/sesion';
 import { Alerta, Campo, Cargando, Icono } from '../../componentes';
@@ -129,11 +130,12 @@ export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const q = params.get('busqueda') ?? '';
-  const [draft, setDraft] = useState({ source: q, value: q });
-  if (draft.source !== q) setDraft({ source: q, value: q });
-  const search = draft.source === q ? draft.value : q;
-  const normalized = search.trim();
-  const tooLong = [...normalized].length > 150;
+  const {
+    valor: search,
+    demasiadoLarga: tooLong,
+    escribir,
+    vaciar,
+  } = useBusquedaUrl({ activa: cliente, retraso: searchDelay });
   const query = params.toString();
   const rangoPrecio = leerRangoPrecio(params);
   const parametrosApi = new URLSearchParams(params);
@@ -150,17 +152,15 @@ export function CatalogPage() {
   const categories = lastData?.filtros.categorias ?? [];
   const occasions = lastData?.filtros.ocasiones ?? [];
 
-  useEffect(() => {
-    if (!cliente || normalized === q || tooLong) return;
-    const timer = window.setTimeout(() => {
-      const next = new URLSearchParams(params);
-      next.delete('pagina');
-      if (normalized) next.set('busqueda', normalized);
-      else next.delete('busqueda');
-      setParams(next, { replace: true });
-    }, searchDelay);
-    return () => window.clearTimeout(timer);
-  }, [normalized, params, q, setParams, tooLong]);
+  // Mientras llega la respuesta de una búsqueda nueva se siguen mostrando los
+  // productos anteriores (atenuados) en lugar de vaciar la cuadrícula.
+  const actualizando = result.status === 'loading' && Boolean(lastData);
+  const datosVisibles =
+    result.status === 'success'
+      ? result.data
+      : actualizando
+        ? lastData
+        : undefined;
 
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -208,10 +208,12 @@ export function CatalogPage() {
                     <li key={id}>
                       <button
                         type="button"
+                        className="catalogo-chip"
+                        title={nombre}
                         aria-pressed={categoria === id}
                         onClick={() => setFilter('categoria', id)}
                       >
-                        {nombre}
+                        <span className="catalogo-chip__texto">{nombre}</span>
                       </button>
                     </li>
                   ),
@@ -240,12 +242,14 @@ export function CatalogPage() {
                     <li key={id}>
                       <button
                         type="button"
+                        className="catalogo-chip"
+                        title={nombre}
                         aria-pressed={categoria === id}
                         onClick={() => {
                           if (categoria !== id) setFilter('categoria', id);
                         }}
                       >
-                        {nombre}
+                        <span className="catalogo-chip__texto">{nombre}</span>
                       </button>
                     </li>
                   ),
@@ -258,7 +262,7 @@ export function CatalogPage() {
       <div
         className={`catalog-content ${cliente ? 'catalogo-c02__container' : 'catalogo-v02__container'}`}
       >
-        <CatalogStatus result={result} retry={retry} />
+        {!actualizando && <CatalogStatus result={result} retry={retry} />}
         <section
           className="catalogo-distribucion"
           aria-label="Buscar y filtrar productos"
@@ -275,9 +279,7 @@ export function CatalogPage() {
                     ? 'La búsqueda admite hasta 150 caracteres.'
                     : undefined
                 }
-                onChange={(event) =>
-                  setDraft({ source: q, value: event.target.value })
-                }
+                onChange={(event) => escribir(event.target.value)}
               />
             </div>
           )}
@@ -293,7 +295,7 @@ export function CatalogPage() {
                   className="boton boton-secundario clear-filters"
                   disabled={!query && !search}
                   onClick={() => {
-                    setDraft({ source: '', value: '' });
+                    vaciar();
                     setParams(new URLSearchParams());
                   }}
                 >
@@ -360,7 +362,7 @@ export function CatalogPage() {
                   className="catalogo-v02__clear"
                   disabled={!query && !search}
                   onClick={() => {
-                    setDraft({ source: '', value: '' });
+                    vaciar();
                     setParams(new URLSearchParams());
                   }}
                 >
@@ -426,14 +428,17 @@ export function CatalogPage() {
               </details>
             </aside>
           )}
-          <div className="catalogo-resultados">
+          <div
+            className={`catalogo-resultados${actualizando ? ' catalogo-resultados--actualizando' : ''}`}
+            aria-busy={actualizando}
+          >
             {!cliente && (
               <div className="catalogo-v02__toolbar">
-                {result.status === 'success' ? (
+                {datosVisibles ? (
                   <p className="catalogo-contador" aria-live="polite">
                     {catalogResultCount(
-                      result.data.paginacion,
-                      result.data.items.length,
+                      datosVisibles.paginacion,
+                      datosVisibles.items.length,
                     )}
                   </p>
                 ) : (
@@ -477,23 +482,23 @@ export function CatalogPage() {
                   )}
               </ul>
             )}
-            {result.status === 'success' && (
+            {datosVisibles && (
               <>
                 {cliente && (
                   <p className="catalogo-contador" aria-live="polite">
-                    {result.data.paginacion
+                    {datosVisibles.paginacion
                       ? catalogResultCount(
-                          result.data.paginacion,
-                          result.data.items.length,
+                          datosVisibles.paginacion,
+                          datosVisibles.items.length,
                         )
-                      : result.data.items.length === 1
+                      : datosVisibles.items.length === 1
                         ? '1 producto'
-                        : result.data.items.length + ' productos'}
+                        : datosVisibles.items.length + ' productos'}
                   </p>
                 )}
                 <CatalogResults
                   query={query}
-                  data={result.data}
+                  data={datosVisibles}
                   cliente={cliente}
                   priceActive={Boolean(
                     !rangoPrecio.error &&
