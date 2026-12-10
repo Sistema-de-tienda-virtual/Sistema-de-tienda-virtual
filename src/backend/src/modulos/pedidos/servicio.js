@@ -94,6 +94,53 @@ export async function listarPedidos({ estado, fecha, busqueda }) {
   return filas.map(aPedido);
 }
 
+/** Estados que el personal de tienda prepara (E02, HU-033). */
+export const ESTADOS_POR_PREPARAR = ['CONFIRMADO', 'EN_PREPARACION'];
+
+/**
+ * E02 Pedidos por preparar: confirmados o en preparación, primero los de entrega más
+ * cercana. Cada pedido trae un resumen de sus productos para la tabla.
+ */
+export async function listarPorPreparar({ estado, busqueda }) {
+  const condiciones = [`p.estado IN (${ESTADOS_POR_PREPARAR.map(() => '?').join(', ')})`];
+  const parametros = [...ESTADOS_POR_PREPARAR];
+  if (estado) {
+    condiciones.push('p.estado = ?');
+    parametros.push(estado);
+  }
+  if (busqueda) {
+    const { id, patron } = interpretarBusqueda(busqueda);
+    condiciones.push('(p.id_pedido = ? OR p.nombre_comprador LIKE ? OR p.nombre_destinatario LIKE ? OR u.nombre LIKE ?)');
+    parametros.push(id ?? 0, patron, patron, patron);
+  }
+  const filas = await consultar(
+    `${SELECT_PEDIDO} WHERE ${condiciones.join(' AND ')} ORDER BY p.fecha_entrega, f.hora_inicio, p.id_pedido`,
+    parametros,
+  );
+  if (!filas.length) return [];
+
+  const ids = filas.map((f) => f.id);
+  const items = await consultar(
+    `SELECT ip.id_pedido AS idPedido, pr.nombre, ip.cantidad
+       FROM item_pedido ip JOIN producto pr ON pr.id_producto = ip.id_producto
+      WHERE ip.id_pedido IN (${ids.map(() => '?').join(', ')})
+      ORDER BY ip.id_pedido, ip.id_item_pedido`,
+    ids,
+  );
+  const productos = new Map();
+  for (const { idPedido, nombre, cantidad } of items) {
+    productos.set(idPedido, [...(productos.get(idPedido) ?? []), cantidad > 1 ? `${nombre} ×${cantidad}` : nombre]);
+  }
+  return filas.map((f) => ({ ...aPedido(f), productos: (productos.get(f.id) ?? []).join(', ') }));
+}
+
+/** E02: un pedido por preparar con sus productos. Los de otros estados no son del personal. */
+export async function obtenerPorPreparar(id) {
+  const pedido = await obtenerPedido(id);
+  if (!ESTADOS_POR_PREPARAR.includes(pedido.estado)) throw errores.noEncontrado('El pedido no está pendiente de preparación.');
+  return pedido;
+}
+
 /** AD12 Detalle del pedido con sus productos (precio congelado al confirmar, RN-13). */
 export async function obtenerPedido(id) {
   const fila = await consultarUno(`${SELECT_PEDIDO} WHERE p.id_pedido = ?`, [id]);

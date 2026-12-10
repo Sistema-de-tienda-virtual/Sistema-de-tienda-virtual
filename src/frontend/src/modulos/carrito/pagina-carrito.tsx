@@ -347,11 +347,16 @@ export function CartPage() {
             </Link>
           </section>
           <CartSummary cart={cart}>
-            {cart.items.length > 0 && (
-              <p className="cart-checkout-note">
-                La finalización del pedido aún no está disponible.
-              </p>
-            )}
+            {cart.items.length > 0 &&
+              (cart.puedeConfirmar ? (
+                <Link className="boton boton-primario cart-checkout" to="/checkout">
+                  Finalizar pedido
+                </Link>
+              ) : (
+                <p className="cart-checkout-note">
+                  Ajusta las líneas marcadas para poder finalizar el pedido.
+                </p>
+              ))}
           </CartSummary>
         </div>
       )}

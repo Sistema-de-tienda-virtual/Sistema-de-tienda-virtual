@@ -130,7 +130,7 @@ export const MENU_ADMINISTRADOR: ElementoMenu[] = [
 
 export const MENU_EMPLEADO: ElementoMenu[] = [
   { texto: 'Resumen', a: '/empleado', exacto: true },
-  { texto: 'Pedidos en preparación', a: '/empleado/pedidos' },
+  { texto: 'Pedidos por preparar', a: '/empleado/pedidos' },
   { texto: 'Movimientos', a: '/empleado/movimientos' },
   { texto: 'Registrar merma', a: '/empleado/merma' },
 ];

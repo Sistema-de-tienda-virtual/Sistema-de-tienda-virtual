@@ -12,6 +12,7 @@ import * as servicio from './servicio.js';
 const router = Router();
 const soloCliente = [autenticar, requerirRol(ROLES.CLIENTE)];
 const soloAdmin = [autenticar, requerirRol(ROLES.ADMINISTRADOR)];
+const personalTienda = [autenticar, requerirRol(ROLES.ADMINISTRADOR, ROLES.EMPLEADO)];
 
 // HU-023: zonas de cobertura para la dirección de entrega (R05 / C06).
 router.get('/zonas', ...soloCliente, async (_req, res) => {
@@ -50,6 +51,21 @@ router.get('/admin/pedidos/:id', ...soloAdmin, validar({ params: idParam }), asy
 
 // HU-033: cambiar el estado respetando el ciclo (AD13, AD16, AD17, AD18).
 router.put('/admin/pedidos/:id/estado', ...soloAdmin, validar({ params: idParam, body: esquemas.cambiarEstado }), async (req, res) => {
+  res.json(await servicio.cambiarEstado(req.params.id, req.body, req.usuario.id));
+});
+
+// E02 (HU-033): pedidos confirmados o en preparación para el personal de tienda.
+router.get('/empleado/pedidos', ...personalTienda, validar({ query: esquemas.filtrosPorPreparar }), async (req, res) => {
+  res.json(await servicio.listarPorPreparar(req.consulta));
+});
+
+router.get('/empleado/pedidos/:id', ...personalTienda, validar({ params: idParam }), async (req, res) => {
+  res.json(await servicio.obtenerPorPreparar(req.params.id));
+});
+
+// E02: iniciar la preparación (Confirmado → En preparación), con el mismo ciclo de RN-29.
+router.put('/empleado/pedidos/:id/estado', ...personalTienda, validar({ params: idParam, body: esquemas.iniciarPreparacion }), async (req, res) => {
+  await servicio.obtenerPorPreparar(req.params.id);
   res.json(await servicio.cambiarEstado(req.params.id, req.body, req.usuario.id));
 });
 

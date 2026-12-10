@@ -1,22 +1,21 @@
 import type { RutasModulo } from '../tipos';
-import { EnConstruccion } from '../../componentes';
-import { PaginaPanel } from '../../layouts/layout-panel';
 import ListadoPedidos from './listado-pedidos';
 import DetallePedido from './detalle-pedido';
 import MisPedidos from './mis-pedidos';
 import MiPedido from './mi-pedido';
 import ConfiguracionEntregas from './configuracion-entregas';
+import Checkout from './checkout';
+import PedidoConfirmado from './pedido-confirmado';
+import PedidosPorPreparar from './pedidos-por-preparar';
 
 /**
  * Módulo pedidos: Checkout, historial del cliente y gestión de pedidos del administrador.
- * Ver README.md de esta carpeta. Las pantallas se reemplazan por las reales.
+ * Ver README.md de esta carpeta.
  */
 const rutas: RutasModulo = {
   cliente: [
-    {
-      path: 'checkout/*',
-      element: <EnConstruccion modulo="Finalizar pedido" pantallas="R05 a R06 o C06 a C07" historias="HU-023, HU-024, HU-025, HU-026" />,
-    },
+    { path: 'checkout', element: <Checkout /> },
+    { path: 'checkout/confirmado/:id', element: <PedidoConfirmado /> },
     { path: 'mis-pedidos', element: <MisPedidos /> },
     { path: 'mis-pedidos/:id', element: <MiPedido /> },
   ],
@@ -26,14 +25,7 @@ const rutas: RutasModulo = {
     { path: 'configuracion', element: <ConfiguracionEntregas /> },
   ],
   empleado: [
-    {
-      path: 'pedidos/*',
-      element: (
-        <PaginaPanel migas="Pedidos en preparación" titulo="Pedidos en preparación">
-          <EnConstruccion modulo="Pedidos en preparación" pantallas="E02" historias="HU-033" />
-        </PaginaPanel>
-      ),
-    },
+    { path: 'pedidos', element: <PedidosPorPreparar /> },
   ],
 };
 
