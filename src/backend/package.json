@@ -13,7 +13,8 @@
     "start": "node src/server.js",
     "test": "node --test \"pruebas/unitarias/**/*.test.js\"",
     "prueba:humo": "node pruebas/humo.js",
-    "db:usuarios-demo": "node scripts/usuarios-demo.js"
+    "db:usuarios-demo": "node scripts/usuarios-demo.js",
+    "db:productos-demo": "node scripts/productos-demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
