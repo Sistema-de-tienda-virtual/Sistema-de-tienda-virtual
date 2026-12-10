@@ -21,6 +21,11 @@ Cada producto incluye `id`, `nombre`, `precio`, `categoria: { id, nombre }`, `im
 `disponibilidad` (`DISPONIBLE`, `AGOTADO` o `INVENTARIO_NO_DISPONIBLE`). Producto, categoría y
 ocasión identifican sus registros con cadenas canónicas. El precio es una cadena decimal con dos
 cifras, por ejemplo `"8000.25"`. Las proyecciones SQL conservan el valor exacto en este módulo.
+
+`imagenUrl` sale de `producto.imagen_url` (script `06-producto-imagen.sql`); si es nula se usa
+`/imagenes/producto-sin-imagen.png`. El carrito aplica la misma regla. Para tener productos con foto
+real en local: `npm run db:productos-demo` (10 ramos y arreglos de rosas; fotos CC0 en
+`src/frontend/public/imagenes/productos/`).
 Las ocasiones del detalle y los referentes de los selectores usan `{ id, nombre }`.
 
 | Parámetro opcional     | Validación y comportamiento                                                                                                                                                                                  |
