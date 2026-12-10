@@ -878,3 +878,20 @@ docker exec -i tienda_virtual_mysql mysql -uroot -p"<MYSQL_ROOT_PASSWORD>" < doc
 ```
 
 O desde cero: `docker compose down -v && docker compose up -d` (borra los datos locales).
+
+### `06-producto-imagen.sql`
+
+Motivo: HU-007 CA-1 y HU-008 CA-1 (ver la imagen del producto en el catálogo y en su detalle). No
+agrega tablas: el total sigue en **21**.
+
+**`producto`**
+
+| Columna | Tipo | Restricciones | Descripción |
+| --- | --- | --- | --- |
+| `imagen_url` | VARCHAR(255) | NULL, CHECK `ck_producto_imagen_url` (empieza por `/` o `https://`) | Imagen principal. Ruta pública del frontend (`/imagenes/productos/...`) o URL https. Si es nula, el backend usa `/imagenes/producto-sin-imagen.png`. |
+
+Aplicarlo en una base ya creada (idempotente):
+
+```bash
+docker exec -i tienda_virtual_mysql mysql -uroot -p"<MYSQL_ROOT_PASSWORD>" < docs/fase-4-base-de-datos/scripts/06-producto-imagen.sql
+```

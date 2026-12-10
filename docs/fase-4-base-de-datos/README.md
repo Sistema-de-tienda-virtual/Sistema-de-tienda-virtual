@@ -9,6 +9,8 @@
 - `scripts/02-datos-prueba.sql` — `INSERT` de datos de prueba
 - `scripts/03-consultas.sql` — consultas de verificación
 - `scripts/04-rol-empleado.sql` — agrega el rol EMPLEADO que necesitan RF-006 y el módulo de inventario
+- `scripts/05-pedidos-telefono-historial.sql` — teléfono del destinatario, estado NO_ENTREGADO e historial de estados del pedido
+- `scripts/06-producto-imagen.sql` — columna `imagen_url` para la foto del producto
 - `scripts/diccionario-de-datos.md` — descripción de cada tabla, campo, tipo y restricción
 
 ## Entregado
@@ -25,6 +27,8 @@
 - [Datos de prueba](scripts/02-datos-prueba.sql) — inserciones de ejemplo
 - [Consultas de verificación](scripts/03-consultas.sql) — comprobación de tablas, relaciones y totales
 - [Rol empleado](scripts/04-rol-empleado.sql) — agrega el rol EMPLEADO (Fase 6)
+- [Pedidos: teléfono e historial](scripts/05-pedidos-telefono-historial.sql) — cambios del módulo pedidos (Fase 6)
+- [Imagen del producto](scripts/06-producto-imagen.sql) — foto principal del catálogo (Fase 6)
 - [Diccionario de datos](scripts/diccionario-de-datos.md) — documentación de tablas y columnas
 
 ![Modelo conceptual](modelos/modelo-conceptual-mer/modelo-conceptual.png)
