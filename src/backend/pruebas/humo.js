@@ -25,7 +25,7 @@ export async function pedir(metodo, ruta, { cuerpo, crudo, token } = {}) {
   const body = crudo ?? (cuerpo ? JSON.stringify(cuerpo) : undefined);
   const r = await fetch(base + ruta, { method: metodo, headers: cabeceras, body });
   const texto = await r.text();
-  return { estado: r.status, cuerpo: texto ? JSON.parse(texto) : null };
+  return { estado: r.status, cuerpo: texto ? JSON.parse(texto) : null, cabeceras: r.headers };
 }
 
 let fallos = 0;

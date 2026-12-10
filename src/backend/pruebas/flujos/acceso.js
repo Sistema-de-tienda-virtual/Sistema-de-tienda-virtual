@@ -128,6 +128,16 @@ export default [
       const login = await pedir('POST', '/auth/login', { cuerpo: { correo, contrasena: 'Otra2026' } });
       assert.equal(login.estado, 200);
     }],
+    ['HU-005 por cuenta: espera entre solicitudes y máximo por hora, con la misma respuesta', async ({ pedir, assert, pool, contexto }) => {
+      const contar = async () => (await pool.query('SELECT COUNT(*) AS n FROM recuperacion_contrasena WHERE id_usuario = ?', [contexto.idUsuario]))[0][0].n;
+      const antes = await contar();
+      const seguida = await pedir('POST', '/auth/recuperar', { cuerpo: { correo } });
+      assert.equal(seguida.estado, 202, 'La respuesta no revela el límite');
+      assert.equal(seguida.cuerpo.enlaceDesarrollo, undefined, 'Dentro de la espera no se crea enlace');
+      assert.equal(await contar(), antes);
+      // Las solicitudes anteriores quedan fuera de la espera y de la hora.
+      await pool.query('UPDATE recuperacion_contrasena SET fecha_generacion = fecha_generacion - INTERVAL 2 HOUR WHERE id_usuario = ?', [contexto.idUsuario]);
+    }],
     ['HU-005 un enlace vencido se rechaza (A09)', async ({ pedir, assert, pool, contexto }) => {
       const r = await pedir('POST', '/auth/recuperar', { cuerpo: { correo } });
       const token = new URL(r.cuerpo.enlaceDesarrollo).searchParams.get('token');
@@ -138,6 +148,17 @@ export default [
       );
       const v = await pedir('GET', `/auth/recuperar/${token}`);
       assert.equal(v.estado, 422);
+    }],
+    ['Seguridad: cabeceras en todas las respuestas y 413 ante un cuerpo enorme', async ({ pedir, assert }) => {
+      const { cabeceras } = await pedir('GET', '/salud');
+      assert.equal(cabeceras.get('x-content-type-options'), 'nosniff');
+      assert.equal(cabeceras.get('x-frame-options'), 'DENY');
+      assert.equal(cabeceras.get('referrer-policy'), 'no-referrer');
+      assert.match(cabeceras.get('content-security-policy') ?? '', /default-src 'none'/);
+      assert.equal(cabeceras.get('x-powered-by'), null);
+      const grande = await pedir('POST', '/auth/login', { crudo: JSON.stringify({ correo: 'x'.repeat(200_000) }) });
+      assert.equal(grande.estado, 413);
+      assert.equal(grande.cuerpo.error.codigo, 'CUERPO_DEMASIADO_GRANDE');
     }],
     ['limpieza: borra la cuenta de prueba', async ({ pool, contexto }) => {
       await pool.query('DELETE FROM usuario WHERE id_usuario = ?', [contexto.idUsuario]);

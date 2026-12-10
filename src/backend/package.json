@@ -13,6 +13,7 @@
     "start": "node src/server.js",
     "test": "node --test \"pruebas/unitarias/**/*.test.js\"",
     "prueba:humo": "node pruebas/humo.js",
+    "prueba:seguridad": "node pruebas/seguridad.js",
     "db:usuarios-demo": "node scripts/usuarios-demo.js",
     "db:productos-demo": "node scripts/productos-demo.js"
   },
