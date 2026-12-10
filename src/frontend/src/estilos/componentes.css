@@ -156,7 +156,7 @@
 
 .logo { display: inline-flex; flex-direction: column; color: var(--color-titulo); text-decoration: none; }
 .logo:hover { text-decoration: none; }
-.logo-nombre { font-family: var(--fuente-titulos); font-size: var(--texto-xl); line-height: 1.1; }
+.logo-nombre { font-family: var(--fuente-titulos); font-size: var(--texto-xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .logo-sub { font-size: var(--texto-xs); color: var(--color-primario); letter-spacing: 0.06em; text-transform: uppercase; }
 .campo-contrasena input::-ms-reveal { display: none; }
 

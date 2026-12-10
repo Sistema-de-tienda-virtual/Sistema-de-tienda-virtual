@@ -34,7 +34,7 @@
   --color-info-suave: #e5eef8;
 
   /* Tipografía */
-  --fuente-titulos: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --fuente-titulos: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fuente-texto: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --texto-xs: 0.75rem;
   --texto-sm: 0.875rem;

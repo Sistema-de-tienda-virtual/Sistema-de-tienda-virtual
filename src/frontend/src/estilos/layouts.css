@@ -13,7 +13,7 @@
   overflow-y: auto;
 }
 .panel-marca { display: flex; gap: var(--espacio-3); align-items: center; padding: 0 var(--espacio-2); }
-.panel-marca strong { font-family: var(--fuente-titulos); font-size: var(--texto-lg); color: var(--color-titulo); display: block; font-weight: 500; }
+.panel-marca strong { font-family: var(--fuente-titulos); font-size: var(--texto-lg); color: var(--color-titulo); display: block; font-weight: 700; letter-spacing: -0.01em; }
 .panel-marca span { font-size: var(--texto-xs); color: var(--color-texto-suave); }
 .panel-seccion { font-size: var(--texto-xs); font-weight: 700; letter-spacing: 0.04em; color: var(--color-titulo); padding: 0 var(--espacio-3); margin: 0 0 var(--espacio-2); }
 .panel-nav { display: flex; flex-direction: column; gap: 2px; }

@@ -46,8 +46,9 @@ h3,
 h4 {
   font-family: var(--fuente-titulos);
   color: var(--color-titulo);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   margin: 0 0 var(--espacio-3);
 }
 
