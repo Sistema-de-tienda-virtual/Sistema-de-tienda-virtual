@@ -9,14 +9,19 @@ Responsable: Jorge Steven Gutierrez Fierro (plan de la Fase 6, sección 4.4).
 | Pantallas del Figma | E01, E03 a E07; AD30 a AD37 |
 | Tablas | `inventario`, `movimiento_inventario` |
 
-## Rutas propuestas
+## Rutas
 
-Se confirman en el Sprint 0. Todas cuelgan de `/api`.
+Todas cuelgan de `/api`. Las páginas empiezan en 0 (`page`, `size` de 1 a 100).
 
-- `GET /api/admin/inventario`
-- `POST /api/admin/inventario/entradas`
-- `POST /api/inventario/mermas`
-- `GET /api/inventario/movimientos`
+| Ruta | Roles | Para qué |
+| --- | --- | --- |
+| `GET /inventario?q&stock&page&size` | Administrador, Empleado | Existencias. `stock`: `ALL`, `AVAILABLE`, `LOW` (hay stock pero no supera el umbral), `EMPTY`. `q` busca por nombre o código. |
+| `GET /inventario/:id` | Administrador, Empleado | Inventario de un producto. |
+| `GET /inventario/:id/movimientos?tipo&page&size` | Administrador, Empleado | Movimientos, del más reciente al más antiguo. |
+| `POST /inventario/:id/entradas` | Administrador | `{ cantidad, motivo? }`. Responde el movimiento con `stockAnterior` y `stockActual`. |
+| `POST /inventario/:id/mermas` | Administrador, Empleado | `{ cantidad, motivo }`. Si la merma supera el stock responde 422 `STOCK_INSUFICIENTE`. |
+
+Funciones internas: `descontarStock` (checkout, registra una VENTA por producto y responde 409 si falta stock) y `devolverStock` (cancelación).
 
 ## A tener en cuenta
 
