@@ -113,7 +113,7 @@ function operations(connection, userId, now) {
           AND pr.porcentaje_descuento > 0 AND pr.porcentaje_descuento <= 100
       )
       SELECT CAST(l.id_item_carrito AS CHAR) AS id, CAST(p.id_producto AS CHAR) AS productoId,
-             p.nombre, CAST(p.precio AS CHAR) AS precioUnitario, l.cantidad, ${stockFields},
+             p.nombre, p.imagen_url AS imagenUrl, CAST(p.precio AS CHAR) AS precioUnitario, l.cantidad, ${stockFields},
              CAST(pr.id_promocion AS CHAR) AS promocionId,
              pr.descripcion AS promocionDescripcion, CAST(pr.porcentaje_descuento AS CHAR) AS promocionPorcentaje
       FROM lineas l
