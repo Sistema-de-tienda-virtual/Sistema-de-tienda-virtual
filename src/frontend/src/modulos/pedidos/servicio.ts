@@ -94,6 +94,29 @@ export interface DetallePedido extends Pedido {
   historial: CambioHistorial[];
 }
 
+export type MetodoPago = 'TARJETA' | 'TRANSFERENCIA' | 'CONTRAENTREGA';
+
+/** Cuerpo de POST /pedidos (R05 / C06). */
+export interface DatosPedido {
+  paraOtraPersona: boolean;
+  nombreDestinatario?: string;
+  telefonoDestinatario: string;
+  idZona: number;
+  direccion: string;
+  barrio: string;
+  ciudad: string;
+  referencia?: string;
+  fechaEntrega: string;
+  idFranja: number;
+  dedicatoria?: string;
+  metodoPago: MetodoPago;
+}
+
+/** Fila de E02 con el resumen de productos. */
+export interface PedidoPorPreparar extends Pedido {
+  productos: string;
+}
+
 export interface FiltrosPedidos {
   estado?: string;
   fecha?: string;
@@ -104,6 +127,9 @@ export const servicioPedidos = {
   listarZonas: () => api.get<Zona[]>('/zonas'),
   /** `fecha` en formato YYYY-MM-DD, no anterior a hoy. */
   listarFranjas: (fecha: string) => api.get<Franja[]>('/franjas', { fecha }),
+
+  /** HU-023 a HU-026: confirma el pedido con el carrito de la sesión. */
+  confirmar: (datos: DatosPedido) => api.post<DetallePedido>('/pedidos', datos),
 
   /** HU-029: pedidos de la cuenta con sesión. */
   listarMios: () => api.get<Pedido[]>('/pedidos/mios'),
@@ -118,6 +144,12 @@ export const servicioPedidos = {
   /** Repartidores activos (sección 6 del plan: los da el módulo usuarios). */
   listarRepartidores: () => api.get<Repartidor[]>('/admin/usuarios', { rol: 'REPARTIDOR', estado: 'ACTIVO' }),
   asignarRepartidor: (id: number, idRepartidor: number) => api.put<DetallePedido>(`/admin/pedidos/${id}/repartidor`, { idRepartidor }),
+
+  /** E02: pedidos confirmados o en preparación, por entrega más cercana. */
+  listarPorPreparar: (filtros: { estado?: string; busqueda?: string }) =>
+    api.get<PedidoPorPreparar[]>('/empleado/pedidos', { ...filtros }),
+  obtenerPorPreparar: (id: number) => api.get<DetallePedido>(`/empleado/pedidos/${id}`),
+  iniciarPreparacion: (id: number) => api.put<DetallePedido>(`/empleado/pedidos/${id}/estado`, { estado: 'EN_PREPARACION' }),
 
   /** AD70: zonas de cobertura (RN-23) y franjas con cupo (RN-24). */
   listarZonasAdmin: () => api.get<ZonaAdmin[]>('/admin/zonas'),

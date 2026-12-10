@@ -44,6 +44,9 @@ Exigen sesión con rol ADMINISTRADOR.
 | `GET /api/admin/pedidos/:id` | AD12 | El mismo pedido con `telefonoDestinatario`, `items: [{ idProducto, nombre, cantidad, precioUnitario, subtotal }]` e `historial: [{ estadoAnterior, estadoNuevo, motivo, fechaHora, usuario }]`; 404 si no existe |
 | `PUT /api/admin/pedidos/:id/estado` | AD13, AD16–AD18 | `{ estado, motivo? }`: cambia el estado según el ciclo y devuelve el detalle actualizado (HU-033) |
 | `PUT /api/admin/pedidos/:id/repartidor` | AD14, AD15 | `{ idRepartidor }`: asigna o cambia el repartidor y devuelve el detalle (HU-034) |
+| `GET /api/empleado/pedidos?estado&busqueda` | E02 | Administrador y empleado. Confirmados y en preparación, por entrega más cercana, con el resumen `productos` |
+| `GET /api/empleado/pedidos/:id` | E02 | Detalle de un pedido por preparar; los de otros estados responden 404 |
+| `PUT /api/empleado/pedidos/:id/estado` | E02 | Solo `{ estado: 'EN_PREPARACION' }`: el personal inicia la preparación; el resto del ciclo es del administrador |
 
 Reglas del cambio de estado (`estados.js`, RN-29):
 
@@ -143,9 +146,7 @@ Orden, en una sola transacción y con el bloqueo del carrito tomado antes (contr
 
 Si cualquier paso falla se hace ROLLBACK: no queda pedido y el carrito sigue igual.
 
-Pendiente de otros módulos: `descontarStock` y `registrarPago` aún responden 501
-`NO_IMPLEMENTADO`, así que hoy el checkout siempre termina en ROLLBACK. La prueba de humo
-acepta los dos resultados y verifica el correcto en cada caso. Días de operación y fechas de
+Si falta stock, `descontarStock` responde 409 y todo se deshace. Días de operación y fechas de
 alta demanda (HU-024 CA-2 y CA-4) no tienen tabla.
 
 ## A tener en cuenta

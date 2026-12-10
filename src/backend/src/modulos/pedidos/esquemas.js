@@ -114,6 +114,22 @@ export const filtrosPedidos = z.object({
   busqueda: z.string().trim().max(100, 'La búsqueda admite máximo 100 caracteres.').optional(),
 });
 
+/** GET /api/empleado/pedidos?estado=&busqueda= (E02). */
+export const filtrosPorPreparar = z.object({
+  estado: z.enum(['CONFIRMADO', 'EN_PREPARACION'], { errorMap: () => ({ message: 'Estado no válido.' }) }).optional(),
+  busqueda: z.string().trim().max(100, 'La búsqueda admite máximo 100 caracteres.').optional(),
+});
+
+/**
+ * PUT /api/empleado/pedidos/:id/estado (E02). El personal solo inicia la preparación:
+ * la salida a reparto exige repartidor y la cancelación, motivo; esas las hace el administrador.
+ */
+export const iniciarPreparacion = cuerpoCambioEstado(
+  z.enum(['EN_PREPARACION'], {
+    errorMap: (_p, ctx) => ({ message: ctx.data === undefined ? 'El estado es obligatorio.' : 'Solo puedes iniciar la preparación.' }),
+  }),
+);
+
 // ---------------------------------------------------------------------------
 // AD70 Configuración de entregas: zonas de cobertura y franjas (RN-23, RN-24)
 // ---------------------------------------------------------------------------

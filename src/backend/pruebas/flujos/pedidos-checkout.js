@@ -119,6 +119,25 @@ export default [
       assert.equal(pagos[0].metodo, 'CONTRAENTREGA');
       assert.equal(pagos[0].estado, 'APROBADO');
     }],
+    ['E02 el personal ve el pedido por preparar e inicia la preparación', async ({ pedir, assert, contexto }) => {
+      const empleado = (await login(pedir, 'empleado@aromaderosas.com')).cuerpo.token;
+      assert.equal((await pedir('GET', '/empleado/pedidos', { token: contexto.cliente })).estado, 403, 'El cliente no ve la cola de preparación');
+
+      const lista = await pedir('GET', `/empleado/pedidos?busqueda=${contexto.creado}`, { token: empleado });
+      assert.equal(lista.estado, 200, JSON.stringify(lista.cuerpo));
+      const fila = lista.cuerpo.find((p) => p.id === contexto.creado);
+      assert.ok(fila, 'El pedido confirmado aparece en la cola');
+      assert.ok(fila.productos.length > 0, 'Trae el resumen de productos');
+
+      const mal = await pedir('PUT', `/empleado/pedidos/${contexto.creado}/estado`, { token: empleado, cuerpo: { estado: 'CANCELADO', motivo: 'x' } });
+      assert.equal(mal.estado, 400, 'El personal solo inicia la preparación');
+
+      const r = await pedir('PUT', `/empleado/pedidos/${contexto.creado}/estado`, { token: empleado, cuerpo: { estado: 'EN_PREPARACION' } });
+      assert.equal(r.estado, 200, JSON.stringify(r.cuerpo));
+      assert.equal(r.cuerpo.estado, 'EN_PREPARACION');
+      const otraVez = await pedir('PUT', `/empleado/pedidos/${contexto.creado}/estado`, { token: empleado, cuerpo: { estado: 'EN_PREPARACION' } });
+      assert.equal(otraVez.estado, 422, 'No repite el cambio');
+    }],
     ['limpieza: borra carrito, pedidos, zona y franja de prueba', async ({ pedir, pool, contexto }) => {
       const carrito = await pedir('GET', '/carrito', { token: contexto.cliente });
       for (const linea of carrito.cuerpo.items ?? []) await pedir('DELETE', `/carrito/items/${linea.id}`, { token: contexto.cliente });
