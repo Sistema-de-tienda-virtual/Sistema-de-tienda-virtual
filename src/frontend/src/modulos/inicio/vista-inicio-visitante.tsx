@@ -6,6 +6,27 @@ import { ProductAvailability, ProductImage, formatPrice } from '../catalogo/tarj
 import type { CatalogResponse, Product } from '../catalogo/tipos';
 import './inicio-visitante.css';
 
+const FOTOS_HERO = [
+  {
+    src: '/imagenes/productos/ramo-rosas-vintage.jpg',
+    alt: 'Ramo de rosas en tonos vintage',
+  },
+  {
+    src: '/imagenes/productos/ramo-tulipanes-colores.jpg',
+    alt: 'Ramo de tulipanes de colores',
+  },
+  {
+    src: '/imagenes/productos/ramo-novia-calas.jpg',
+    alt: 'Ramo de calas blancas',
+  },
+];
+
+const VENTAJAS_HERO = [
+  { icono: 'flor' as const, texto: 'Hechos a mano' },
+  { icono: 'camion' as const, texto: 'Entrega el mismo día' },
+  { icono: 'bolsa' as const, texto: 'Envío gratis desde $150.000' },
+];
+
 export function HeroInicio({ nombre }: { nombre?: string }) {
   return (
     <section className="inicio-hero" aria-labelledby="inicio-titulo">
@@ -14,7 +35,13 @@ export function HeroInicio({ nombre }: { nombre?: string }) {
           {nombre ? `¡Hola de nuevo, ${nombre}!` : 'Flores para cada momento'}
         </span>
         <h1 id="inicio-titulo">
-          {nombre ? `¿A quién sorprendemos hoy, ${nombre}?` : 'Flores frescas que hablan por ti'}
+          {nombre ? (
+            `¿A quién sorprendemos hoy, ${nombre}?`
+          ) : (
+            <>
+              Flores frescas que <em>hablan por ti</em>
+            </>
+          )}
         </h1>
         <p>
           {nombre
@@ -30,19 +57,28 @@ export function HeroInicio({ nombre }: { nombre?: string }) {
             {nombre ? 'Mis pedidos' : 'Crear cuenta'}
           </Link>
         </div>
+        <ul className="inicio-hero__ventajas" aria-label="Por qué elegirnos">
+          {VENTAJAS_HERO.map(({ icono, texto }) => (
+            <li key={texto}>
+              <Icono nombre={icono} tamano={16} />
+              {texto}
+            </li>
+          ))}
+        </ul>
       </div>
       <figure className="inicio-hero__imagen">
-        <img
-          src="/imagenes/producto-sin-imagen.png"
-          alt="Arreglo floral de Aroma de Rosas"
-          width={720}
-          height={540}
-        />
+        <div className="inicio-hero__collage">
+          {FOTOS_HERO.map(({ src, alt }) => (
+            <img key={src} src={src} alt={alt} width={720} height={720} />
+          ))}
+        </div>
         <figcaption>
-          <Icono nombre="reloj" tamano={17} />
+          <span className="inicio-hero__sello">
+            <Icono nombre="flor" tamano={17} />
+          </span>
           <span>
             <strong>Un detalle para hoy</strong>
-            <small>Consulta opciones y disponibilidad en el catálogo</small>
+            <small>Rosas, tulipanes, calas y más</small>
           </span>
         </figcaption>
       </figure>

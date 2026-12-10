@@ -384,7 +384,11 @@ it('ignora la respuesta tardía de la consulta anterior', async () => {
   const field = screen.getByRole('searchbox');
   fireEvent.change(field, { target: { value: 'antigua' } });
   await act(() => vi.advanceTimersByTimeAsync(300));
-  expect(screen.getByRole('status').textContent).toBe('Cargando productos…');
+  // Mientras llega la consulta nueva se conservan los productos anteriores.
+  expect(screen.queryByText('Cargando productos…')).toBeNull();
+  expect(
+    document.querySelector('.catalogo-resultados')?.getAttribute('aria-busy'),
+  ).toBe('true');
   fireEvent.change(field, { target: { value: 'nueva' } });
   await act(() => vi.advanceTimersByTimeAsync(300));
   expect(screen.getByRole('heading', { name: 'Rosa roja' })).toBeTruthy();
@@ -396,6 +400,21 @@ it('ignora la respuesta tardía de la consulta anterior', async () => {
   });
   expect(screen.queryByText('Respuesta anterior')).toBeNull();
   expect(location()).toBe('/catalogo?busqueda=nueva');
+});
+
+it('conserva el espacio entre palabras cuando la búsqueda se envía a mitad de la escritura', async () => {
+  vi.useFakeTimers();
+  mockApi(() => undefined);
+  open();
+  const field = screen.getByRole('searchbox') as HTMLInputElement;
+  fireEvent.change(field, { target: { value: 'rosa ' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(location()).toBe('/catalogo?busqueda=rosa');
+  expect(field.value).toBe('rosa ');
+  fireEvent.change(field, { target: { value: 'rosa roja' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(field.value).toBe('rosa roja');
+  expect(location()).toBe('/catalogo?busqueda=rosa+roja');
 });
 
 it('muestra el mensaje de categoría vacía y conserva el selector al quitarla', async () => {

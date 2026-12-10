@@ -13,19 +13,33 @@
   overflow-y: auto;
 }
 .panel-marca { display: flex; gap: var(--espacio-3); align-items: center; padding: 0 var(--espacio-2); }
-.panel-marca strong { font-family: var(--fuente-titulos); font-size: var(--texto-lg); color: var(--color-titulo); display: block; font-weight: 500; }
+.panel-marca strong { font-family: var(--fuente-titulos); font-size: var(--texto-lg); color: var(--color-titulo); display: block; font-weight: 700; letter-spacing: -0.01em; }
 .panel-marca span { font-size: var(--texto-xs); color: var(--color-texto-suave); }
-.panel-seccion { font-size: var(--texto-xs); font-weight: 700; letter-spacing: 0.04em; color: var(--color-titulo); padding: 0 var(--espacio-3); margin: 0 0 var(--espacio-2); }
+.panel-seccion { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-texto-suave); padding: 0 var(--espacio-3); margin: 0 0 var(--espacio-2); }
 .panel-nav { display: flex; flex-direction: column; gap: 2px; }
 .panel-nav a {
+  position: relative;
   display: block;
-  padding: var(--espacio-3);
+  padding: 10px var(--espacio-3);
   border-radius: var(--radio-md);
   color: var(--color-texto);
-  font-weight: 400;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  transition: background-color var(--transicion), color var(--transicion);
 }
-.panel-nav a:hover { background: var(--color-fondo); text-decoration: none; }
+.panel-nav a:hover { background: var(--color-fondo); color: var(--color-titulo); text-decoration: none; }
+.panel-nav a:focus-visible { outline: none; box-shadow: var(--anillo-foco); }
 .panel-nav a.active { background: var(--color-primario-suave); color: var(--color-primario-oscuro); font-weight: 600; }
+.panel-nav a.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: var(--radio-pill);
+  background: var(--color-primario);
+}
 .panel-usuario { margin-top: auto; display: flex; flex-direction: column; gap: var(--espacio-3); }
 .panel-tarjeta-usuario {
   display: flex;
@@ -36,8 +50,22 @@
   padding: var(--espacio-3);
   color: var(--color-titulo);
 }
-.panel-tarjeta-usuario:hover { text-decoration: none; filter: brightness(0.98); }
-.iniciales { font-family: var(--fuente-titulos); color: var(--color-primario-oscuro); font-size: var(--texto-lg); }
+.panel-tarjeta-usuario { border: 1px solid var(--color-primario-borde); transition: border-color var(--transicion), box-shadow var(--transicion); }
+.panel-tarjeta-usuario:hover { text-decoration: none; border-color: var(--color-primario); box-shadow: var(--sombra-suave); }
+.iniciales {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--degradado-primario);
+  color: #fff;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
 .panel-tarjeta-usuario strong { display: block; font-size: var(--texto-sm); }
 .panel-tarjeta-usuario span { font-size: var(--texto-xs); color: var(--color-texto-suave); }
 
@@ -570,3 +598,4 @@
     grid-column: auto;
   }
 }
+.panel-tarjeta-usuario .iniciales { color: #fff; font-size: var(--texto-sm); }

@@ -46,8 +46,9 @@ h3,
 h4 {
   font-family: var(--fuente-titulos);
   color: var(--color-titulo);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   margin: 0 0 var(--espacio-3);
 }
 
@@ -79,4 +80,22 @@ a:hover { text-decoration: underline; }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+::selection {
+  background: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+}
+
+:focus-visible {
+  outline-color: var(--color-primario);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
