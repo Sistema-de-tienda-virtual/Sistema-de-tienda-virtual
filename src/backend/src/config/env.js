@@ -44,5 +44,16 @@ export const config = {
     minutos: leerEntero('RECUPERACION_MINUTOS', 30),
     // Solo desarrollo: devuelve el enlace en la respuesta porque no hay servidor de correo.
     mostrarEnlace: entorno !== 'production' && leer('RECUPERACION_MOSTRAR_ENLACE', 'false') === 'true',
+    // Por cuenta (en la base): máximo de enlaces por hora y espera entre dos solicitudes.
+    maxPorHora: leerEntero('RECUPERACION_MAX_POR_HORA', 5),
+    esperaSegundos: leerEntero('RECUPERACION_ESPERA_SEGUNDOS', 60),
   },
+  // Límites por dirección IP (middlewares/limite-solicitudes.js).
+  limites: {
+    loginFallidosPorMinuto: leerEntero('LIMITE_LOGIN_FALLIDOS_POR_MINUTO', 10),
+    recuperacionPorHora: leerEntero('LIMITE_RECUPERACION_POR_HORA', 20),
+    registrosPorHora: leerEntero('LIMITE_REGISTROS_POR_HORA', 20),
+  },
+  // Activar solo detrás de un proxy de confianza (ver app.js).
+  confiarProxy: leer('CONFIAR_PROXY', 'false') === 'true',
 };

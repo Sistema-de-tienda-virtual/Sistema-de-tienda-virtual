@@ -18,6 +18,8 @@ export function manejadorErrores(error, _req, res, _next) {
   if (!(error instanceof ErrorApi)) {
     if (error.type === 'entity.parse.failed') {
       errorApi = errores.solicitudInvalida('El cuerpo de la solicitud no es un JSON válido.');
+    } else if (error.type === 'entity.too.large') {
+      errorApi = new ErrorApi(413, 'CUERPO_DEMASIADO_GRANDE', 'La solicitud es demasiado grande.');
     } else if (error.code === 'ER_DUP_ENTRY') {
       errorApi = errores.conflicto('Ya existe un registro con esos datos.');
     } else if (error.code === 'ER_ROW_IS_REFERENCED_2' || error.code === 'ER_ROW_IS_REFERENCED') {

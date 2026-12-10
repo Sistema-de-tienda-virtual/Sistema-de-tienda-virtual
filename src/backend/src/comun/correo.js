@@ -8,5 +8,10 @@ import { config } from '../config/env.js';
  */
 export async function enviarCorreo({ para, asunto, texto }) {
   if (config.entorno === 'test') return;
+  // El cuerpo puede llevar un enlace de recuperación: en producción no se escribe en los registros.
+  if (config.esProduccion) {
+    console.log(`[correo] Para: ${para} · Asunto: ${asunto} (sin servidor de correo configurado)`);
+    return;
+  }
   console.log(`\n[correo] Para: ${para}\n[correo] Asunto: ${asunto}\n${texto}\n`);
 }

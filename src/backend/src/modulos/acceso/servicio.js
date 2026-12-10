@@ -161,6 +161,21 @@ export async function solicitarRecuperacion({ correo }) {
   const u = await consultarUno(`SELECT id_usuario AS id, nombre, estado FROM usuario WHERE correo = ?`, [correo]);
   if (!u || u.estado === 'DESACTIVADO') return null;
 
+  // Límite por cuenta: máximo N enlaces por hora y una espera entre solicitudes. Si se
+  // supera no se crea enlace, pero la respuesta es la misma (RN-05: no revela nada).
+  const reciente = await consultarUno(
+    `SELECT COUNT(*) AS enlaces, TIMESTAMPDIFF(SECOND, MAX(fecha_generacion), NOW()) AS segundos
+       FROM recuperacion_contrasena
+      WHERE id_usuario = ? AND fecha_generacion > NOW() - INTERVAL 1 HOUR`,
+    [u.id],
+  );
+  if (
+    reciente.enlaces >= config.recuperacion.maxPorHora ||
+    (reciente.segundos !== null && reciente.segundos < config.recuperacion.esperaSegundos)
+  ) {
+    return null;
+  }
+
   const token = crypto.randomBytes(32).toString('hex');
   await transaccion(async (cx) => {
     // Un enlace nuevo invalida los anteriores que no se usaron.
