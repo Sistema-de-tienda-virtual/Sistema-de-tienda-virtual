@@ -9,12 +9,17 @@ Responsable: Jorge Steven Gutierrez Fierro (plan de la Fase 6, sección 4.4).
 | Pantallas del Figma | P01 a P05; AD71, AD72 |
 | Tablas | `pago`; lectura de `pedido` |
 
-## Rutas propuestas
+## Rutas
 
-Se confirman en el Sprint 0. Todas cuelgan de `/api`.
+Todas cuelgan de `/api` y son solo del administrador.
 
-- `GET /api/admin/pagos`
-- `GET /api/admin/pagos/:id`
+| Ruta | Para qué |
+| --- | --- |
+| `GET /pagos/resumen?desde&hasta` | Totales del periodo por estado, monto aprobado y los cinco pagos más recientes. |
+| `GET /pagos?q&estado&desde&hasta&page&size` | Historial. `q` es el número del pago o del pedido. |
+| `GET /pagos/:id` | Detalle de un pago. |
+
+Función interna: `registrarPago` (checkout). El pago simulado se registra APROBADO dentro de la transacción del pedido.
 
 ## A tener en cuenta
 

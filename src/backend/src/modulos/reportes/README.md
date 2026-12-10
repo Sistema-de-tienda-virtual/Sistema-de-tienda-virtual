@@ -9,14 +9,17 @@ Responsable: Jorge Steven Gutierrez Fierro (plan de la Fase 6, sección 4.4).
 | Pantallas del Figma | AD10; AD60 a AD63 |
 | Tablas | lectura de `pedido`, `item_pedido`, `producto` |
 
-## Rutas propuestas
+## Rutas
 
-Se confirman en el Sprint 0. Todas cuelgan de `/api`.
+Todas cuelgan de `/api`. Los periodos usan `desde` y `hasta` (AAAA-MM-DD), con un máximo de dos años.
 
-- `GET /api/admin/reportes/ventas`
-- `GET /api/admin/reportes/mas-vendidos`
-- `GET /api/admin/reportes/pedidos-por-estado`
-- `GET /api/admin/resumen`
+| Ruta | Roles | Para qué |
+| --- | --- | --- |
+| `GET /reportes/ventas?desde&hasta` | Administrador | HU-041: total vendido y desglose por semana. |
+| `GET /reportes/productos-mas-vendidos?desde&hasta&limite` | Administrador | HU-042: ranking por unidades (límite de 1 a 100). |
+| `GET /reportes/pedidos-por-estado?desde&hasta` | Administrador | HU-043: pedidos creados en el periodo por estado. |
+| `GET /dashboard/admin` | Administrador | Resumen AD10: ventas de hoy, pedidos por estado, stock bajo, pedidos y movimientos recientes. |
+| `GET /dashboard/employee` | Administrador, Empleado, Repartidor | Resumen E01 de quien consulta. |
 
 ## A tener en cuenta
 

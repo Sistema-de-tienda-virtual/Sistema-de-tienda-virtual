@@ -80,26 +80,44 @@ export default [
       assert.equal(r.cuerpo.error.detalles[0].campo, 'idFranja');
       assert.match(r.cuerpo.error.mensaje, /no tiene cupo/);
     }],
-    ['HU-026 confirma, o si inventario o pagos fallan no guarda nada y el carrito sigue igual', async ({ pedir, assert, pool, contexto }) => {
-      const r = await confirmar(pedir, contexto.cliente, contexto.base);
-      const carrito = await pedir('GET', '/carrito', { token: contexto.cliente });
-      if (r.estado === 201) {
-        // CA-1: pedido Confirmado con su código, precio congelado y carrito vacío.
-        assert.equal(r.cuerpo.estado, 'CONFIRMADO');
-        assert.match(r.cuerpo.codigo, /^AR-\d{4,}$/);
-        assert.equal(r.cuerpo.destinatario, sello);
-        assert.equal(r.cuerpo.telefonoDestinatario, '3001234567');
-        assert.equal(r.cuerpo.items[0].cantidad, 1);
-        assert.equal(r.cuerpo.historial[0].estadoNuevo, 'CONFIRMADO');
-        assert.equal((carrito.cuerpo.items ?? []).length, 0, 'Vacía el carrito');
-        contexto.creado = r.cuerpo.id;
-      } else {
-        // Mientras inventario (descontarStock) o pagos (registrarPago) no estén implementados.
-        assert.equal(r.estado, 501, JSON.stringify(r.cuerpo));
-        assert.equal(r.cuerpo.error.codigo, 'NO_IMPLEMENTADO');
+    ['HU-038 si no hay stock suficiente no guarda nada y el carrito sigue igual', async ({ pedir, assert, pool, contexto }) => {
+      const [[{ stock }]] = await pool.query('SELECT stock_actual AS stock FROM inventario WHERE id_producto = ?', [contexto.idProducto]);
+      contexto.stockInicial = stock;
+      await pool.execute('UPDATE inventario SET stock_actual = 0 WHERE id_producto = ?', [contexto.idProducto]);
+      try {
+        const r = await confirmar(pedir, contexto.cliente, contexto.base);
+        assert.ok([409, 422].includes(r.estado), JSON.stringify(r.cuerpo));
         assert.equal(await pedidosDePrueba(pool), 0, 'ROLLBACK: no queda ningún pedido');
+        const carrito = await pedir('GET', '/carrito', { token: contexto.cliente });
         assert.equal(carrito.cuerpo.items.length, 1, 'El carrito queda como estaba');
+      } finally {
+        await pool.execute('UPDATE inventario SET stock_actual = ? WHERE id_producto = ?', [contexto.stockInicial, contexto.idProducto]);
       }
+    }],
+    ['HU-026 confirma: descuenta el stock, registra el pago y vacía el carrito', async ({ pedir, assert, pool, contexto }) => {
+      const r = await confirmar(pedir, contexto.cliente, contexto.base);
+      assert.equal(r.estado, 201, JSON.stringify(r.cuerpo));
+      // CA-1: pedido Confirmado con su código, precio congelado y carrito vacío.
+      assert.equal(r.cuerpo.estado, 'CONFIRMADO');
+      assert.match(r.cuerpo.codigo, /^AR-\d{4,}$/);
+      assert.equal(r.cuerpo.destinatario, sello);
+      assert.equal(r.cuerpo.telefonoDestinatario, '3001234567');
+      assert.equal(r.cuerpo.items[0].cantidad, 1);
+      assert.equal(r.cuerpo.historial[0].estadoNuevo, 'CONFIRMADO');
+      const carrito = await pedir('GET', '/carrito', { token: contexto.cliente });
+      assert.equal((carrito.cuerpo.items ?? []).length, 0, 'Vacía el carrito');
+      contexto.creado = r.cuerpo.id;
+
+      // HU-038: una VENTA por el producto y el stock baja en 1.
+      const [[{ stock }]] = await pool.query('SELECT stock_actual AS stock FROM inventario WHERE id_producto = ?', [contexto.idProducto]);
+      assert.equal(stock, contexto.stockInicial - 1);
+      const [ventas] = await pool.query("SELECT cantidad FROM movimiento_inventario WHERE id_pedido = ? AND tipo = 'VENTA'", [r.cuerpo.id]);
+      assert.deepEqual(ventas.map((v) => v.cantidad), [1]);
+      // HU-028: pago simulado aprobado por el total del pedido.
+      const [pagos] = await pool.query('SELECT metodo, estado, monto FROM pago WHERE id_pedido = ?', [r.cuerpo.id]);
+      assert.equal(pagos.length, 1);
+      assert.equal(pagos[0].metodo, 'CONTRAENTREGA');
+      assert.equal(pagos[0].estado, 'APROBADO');
     }],
     ['limpieza: borra carrito, pedidos, zona y franja de prueba', async ({ pedir, pool, contexto }) => {
       const carrito = await pedir('GET', '/carrito', { token: contexto.cliente });
@@ -114,7 +132,7 @@ export default [
              SET i.stock_actual = i.stock_actual + v.c`,
           [ids],
         );
-        for (const tabla of ['movimiento_inventario', 'pago', 'item_pedido', 'direccion_entrega']) {
+        for (const tabla of ['movimiento_inventario', 'pago', 'item_pedido', 'direccion_entrega', 'historial_estado_pedido']) {
           await pool.query(`DELETE FROM ${tabla} WHERE id_pedido IN (?)`, [ids]);
         }
         await pool.query('DELETE FROM pedido WHERE id_pedido IN (?)', [ids]);
