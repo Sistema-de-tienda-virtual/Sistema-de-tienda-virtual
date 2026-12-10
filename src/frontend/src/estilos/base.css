@@ -81,3 +81,21 @@ a:hover { text-decoration: underline; }
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+::selection {
+  background: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+}
+
+:focus-visible {
+  outline-color: var(--color-primario);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
